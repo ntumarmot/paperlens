@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from paperlens.data_loader import DatasetError, load_beir_dataset
+
+
+def _write_dataset(root, *, duplicate: bool = False):
+    (root / "qrels").mkdir(parents=True)
+    corpus = [
+        {"_id": "d1", "title": "Alpha", "text": "alpha beta", "metadata": {}},
+        {"_id": "d1" if duplicate else "d2", "title": "Beta", "text": "gamma", "metadata": {}},
+    ]
+    queries = [{"_id": "q1", "text": "alpha", "metadata": {}}]
+    (root / "corpus.jsonl").write_text(
+        "\n".join(json.dumps(row) for row in corpus) + "\n", encoding="utf-8"
+    )
+    (root / "queries.jsonl").write_text(
+        "\n".join(json.dumps(row) for row in queries) + "\n", encoding="utf-8"
+    )
+    (root / "qrels" / "test.tsv").write_text(
+        "query-id\tcorpus-id\tscore\nq1\td1\t1\n", encoding="utf-8"
+    )
+
+
+def test_load_beir_dataset(tmp_path):
+    _write_dataset(tmp_path)
+    dataset = load_beir_dataset(tmp_path, name="test")
+    assert dataset.name == "test"
+    assert [document.doc_id for document in dataset.documents] == ["d1", "d2"]
+    assert dataset.qrels == {"q1": {"d1": 1}}
+
+
+def test_duplicate_document_id_is_rejected(tmp_path):
+    _write_dataset(tmp_path, duplicate=True)
+    with pytest.raises(DatasetError, match="重複"):
+        load_beir_dataset(tmp_path)

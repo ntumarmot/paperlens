@@ -1,0 +1,155 @@
+"""Presentation helpers for the Streamlit application."""
+
+from __future__ import annotations
+
+import html
+
+from paperlens.models import SearchHit
+
+APP_CSS = """
+<style>
+:root {
+  --pl-primary: #1E3A5F;
+  --pl-secondary: #334155;
+  --pl-accent: #B45309;
+  --pl-bg: #F8FAFC;
+  --pl-card: #FFFFFF;
+  --pl-muted: #E9EEF5;
+  --pl-border: #CBD5E1;
+  --pl-text: #0F172A;
+  --pl-subtle: #475569;
+}
+
+.stApp { background: var(--pl-bg); }
+.block-container { max-width: 1120px; padding-top: 2.2rem; padding-bottom: 4rem; }
+
+h1, h2, h3 { color: var(--pl-text); letter-spacing: -0.02em; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; }
+p, li, label, [data-testid="stCaptionContainer"] { line-height: 1.55; }
+
+.pl-header {
+  border-left: 5px solid var(--pl-accent);
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  margin: 0 0 1.6rem 0;
+}
+.pl-eyebrow {
+  color: var(--pl-accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+.pl-title {
+  color: var(--pl-primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  margin: 0;
+}
+.pl-subtitle { color: var(--pl-subtle); font-size: 1.05rem; margin: 0.55rem 0 0 0; }
+
+.pl-method-note {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  color: #1E3A5F;
+  margin: 0.4rem 0 1.2rem 0;
+  padding: 0.75rem 0.9rem;
+}
+.pl-badge {
+  background: var(--pl-muted);
+  border: 1px solid var(--pl-border);
+  border-radius: 999px;
+  color: var(--pl-secondary);
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1;
+  margin: 0 0.35rem 0.35rem 0;
+  padding: 0.36rem 0.62rem;
+}
+.pl-badge--accent { background: #FFF7ED; border-color: #FED7AA; color: #9A3412; }
+.pl-evidence {
+  background: #F8FAFC;
+  border-left: 3px solid var(--pl-primary);
+  color: var(--pl-secondary);
+  margin: 0.8rem 0;
+  padding: 0.65rem 0.85rem;
+}
+.pl-rank {
+  color: var(--pl-accent);
+  font-size: 0.83rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pl-score { color: var(--pl-primary); font-variant-numeric: tabular-nums; font-weight: 800; }
+.pl-step {
+  background: var(--pl-card);
+  border: 1px solid var(--pl-border);
+  border-radius: 12px;
+  min-height: 132px;
+  padding: 1rem;
+}
+.pl-step-number { color: var(--pl-accent); font-size: 0.8rem; font-weight: 800; }
+.pl-step-title { color: var(--pl-primary); font-weight: 800; margin: 0.2rem 0 0.35rem; }
+
+div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
+  background: var(--pl-card);
+  border-color: var(--pl-border);
+}
+.stButton > button, .stFormSubmitButton > button { min-height: 44px; }
+:is(button, input, textarea, select, a):focus-visible {
+  outline: 3px solid #B45309 !important;
+  outline-offset: 2px !important;
+}
+
+@media (max-width: 640px) {
+  .block-container { padding-left: 1rem; padding-right: 1rem; padding-top: 1.2rem; }
+  .pl-title { font-size: 2.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}
+</style>
+"""
+
+METHOD_LABELS = {
+    "BM25（字面檢索）": "bm25",
+    "Dense（語意檢索）": "dense",
+    "Hybrid（BM25 + Dense）": "hybrid",
+}
+
+METHOD_EXPLANATIONS = {
+    "bm25": "依照查詢詞在論文中出現的位置與稀有程度排序，適合精確術語。",
+    "dense": "把查詢與論文轉成向量，依語意相似度排序；第一次使用需要載入模型。",
+    "hybrid": "分別取得 BM25 與 Dense 名次，再用 RRF 合併，避免直接比較不同尺度的分數。",
+}
+
+
+def safe(value: object) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def result_header(hit: SearchHit) -> str:
+    return (
+        f'<span class="pl-rank">Rank {hit.rank}</span>'
+        f' &nbsp; <span class="pl-score">Score {hit.score:.4f}</span>'
+    )
+
+
+def badges(values: list[str], *, accent: bool = False) -> str:
+    modifier = " pl-badge--accent" if accent else ""
+    return "".join(f'<span class="pl-badge{modifier}">{safe(value)}</span>' for value in values)
+
+
+def evidence_box(sentence: str) -> str:
+    if not sentence:
+        return ""
+    return (
+        '<div class="pl-evidence"><strong>最可能相關的句子</strong><br>'
+        f"{safe(sentence)}</div>"
+    )

@@ -1,0 +1,181 @@
+# PaperLens
+
+PaperLens 是第 18 組的文字探勘期末專案：輸入一段科學主張或研究問題，系統會用
+BM25、Sentence Transformers 與 Reciprocal Rank Fusion（RRF）找出可能相關的論文，
+並顯示排名依據與可重現的資訊檢索評估。
+
+> PaperLens 是資訊檢索系統，不是事實查核或醫療建議工具。搜尋到「相關」論文，不代表
+> 論文支持該主張，也不代表主張為真。
+
+## 目前完成的功能
+
+- BM25 字面檢索，附查詢詞貢獻與命中詞。
+- Sentence Transformers 語意檢索，embeddings 會快取在本機。
+- Hybrid retrieval：用 RRF 合併 BM25 與 Dense 名次。
+- Pseudo-relevance feedback：從 BM25 前幾名加入少量擴展詞。
+- Streamlit 操作介面、範例查詢、結果說明與方法切換。
+- SciFact qrels 評估：MAP@k、MRR@k、Recall@k、P@k、nDCG@k。
+- OpenAlex metadata 本機快取；沒有網路或 API key 時核心搜尋仍能運作。
+- 內建 12 篇合成 demo 資料，讓新環境可以先驗證流程。
+- 下載正式 BEIR SciFact 資料與預先建立索引的腳本。
+
+## 系統流程
+
+```mermaid
+flowchart LR
+    Q[科學主張] --> B[BM25]
+    Q --> D[Dense retrieval]
+    B --> R[RRF rank fusion]
+    D --> R
+    R --> E[結果與排名解釋]
+    E --> O[OpenAlex cache\n可選]
+    T[SciFact qrels] --> M[Evaluation]
+    R --> M
+```
+
+- **輸入**：一段英文科學主張或研究問題。
+- **處理**：BM25 比對精確詞；Dense 比對語意；Hybrid 用 RRF 合併兩邊名次。
+- **輸出**：論文排序、命中詞、可能相關句子、各方法分數與評估指標。
+
+## 快速開始
+
+建議使用 Python 3.12。專案已提交 `uv.lock`，可重建相同的 Python 相依環境。
+
+```bash
+git clone https://github.com/ntumarmot/paperlens.git
+cd paperlens
+
+uv sync --extra dev
+uv run python scripts/prepare_demo.py
+uv run streamlit run app.py
+```
+
+瀏覽器開啟 Streamlit 顯示的本機網址，預設通常是 `http://localhost:8501`。
+
+如果電腦沒有 `uv`，也可以使用一般 virtual environment：
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
+python scripts/prepare_demo.py
+streamlit run app.py
+```
+
+## 使用正式 SciFact
+
+```bash
+uv run python scripts/download_scifact.py
+uv run python scripts/build_indexes.py scifact
+uv run streamlit run app.py
+```
+
+第一個指令會下載約 2.7 MiB 的 BEIR SciFact 壓縮檔；第二個指令會下載
+`sentence-transformers/multi-qa-MiniLM-L6-cos-v1` 並建立 5,183 篇論文的 embeddings。
+完成後，在左側「資料集」切換成「SciFact（正式資料）」即可。
+
+若展示電腦可能沒有網路，請在有網路時先執行上述三個步驟。正式資料、模型索引與虛擬環境
+不會提交到 Git，因為它們都能由腳本重建。
+
+## OpenAlex（可選）
+
+OpenAlex 只補充作者、引用次數與論文連結，不參與核心排名。先設定環境變數：
+
+```bash
+export OPENALEX_API_KEY='your-key'
+export OPENALEX_MAILTO='your-email@example.com'
+uv run streamlit run app.py
+```
+
+在結果卡片展開「排名細節與 OpenAlex 資料」，再按查詢按鈕。成功配對的簡化結果會寫入
+`data/openalex_cache.json`。標題相似度低於門檻時，系統寧可不配對，也不會寫入可能錯誤的結果。
+
+## 實測 baseline
+
+以下數字是本機在 2026-11-15 實際跑出的結果，不是 proposal 中的預估值：
+
+- Dataset：BEIR SciFact test qrels
+- Corpus：5,183 documents
+- Queries：300 個有 test qrels 的 queries
+- Dense model：`sentence-transformers/multi-qa-MiniLM-L6-cos-v1`
+- Evaluation depth：10
+- Query expansion：關閉
+- RRF：`k = 60`，BM25 與 Dense 等權重
+
+| 方法 | MAP@10 | MRR@10 | Recall@10 | P@10 | nDCG@10 |
+|---|---:|---:|---:|---:|---:|
+| BM25 | 0.6024 | 0.6113 | 0.7712 | 0.0850 | 0.6468 |
+| Dense | 0.5025 | 0.5166 | 0.6584 | 0.0753 | 0.5446 |
+| Hybrid | 0.5902 | 0.6027 | **0.7834** | **0.0877** | 0.6405 |
+
+完整機器可讀結果在 [`results/scifact_test_baseline.json`](results/scifact_test_baseline.json)。
+
+這組結果顯示 Hybrid 的 Recall@10 最高，但 MAP@10 與 nDCG@10 尚未全面超過 BM25。
+這是可以在報告中分析的實驗結果，而不是應隱藏的失敗：下一步可在 validation split 調整
+RRF 權重、比較不同 dense model，再一次性跑 test。
+
+## 重現評估
+
+```bash
+uv run paperlens-evaluate --dataset data/scifact --method bm25 --top-k 10
+uv run paperlens-evaluate --dataset data/scifact --method dense --top-k 10
+uv run paperlens-evaluate --dataset data/scifact --method hybrid --top-k 10
+```
+
+若要測試 query expansion，可加上 `--expand`。互動介面也提供相同的評估頁面。
+
+## 測試與程式檢查
+
+```bash
+uv run ruff check .
+uv run pytest --cov=paperlens --cov-report=term-missing
+```
+
+目前測試涵蓋 dataset validation、BM25 排名、dense cache、RRF、query expansion、
+IR metrics、OpenAlex cache 與 service integration。
+
+## 專案結構
+
+```text
+paperlens/
+├── app.py                       # Streamlit 入口
+├── data/
+│   ├── demo/                    # 可提交的小型合成資料
+│   ├── scifact/                 # 下載後產生，不提交
+│   └── cache/                   # embeddings，不提交
+├── results/                     # 可重現的 baseline 結果
+├── scripts/
+│   ├── download_scifact.py      # 下載並安全解壓縮 SciFact
+│   ├── build_indexes.py         # 建立 dense embeddings
+│   └── prepare_demo.py          # demo 快速準備
+├── src/paperlens/
+│   ├── bm25.py                  # BM25 與詞項貢獻
+│   ├── dense.py                 # Sentence Transformer 與 cache
+│   ├── hybrid.py                # RRF
+│   ├── metrics.py               # IR metrics
+│   ├── openalex.py              # API client 與保守配對
+│   └── service.py               # 搜尋流程整合
+└── tests/                       # 單元與整合測試
+```
+
+## 已知限制
+
+- SciFact 的內容與 query 都是英文，目前 tokenizer 主要針對英文設計。
+- 「最可能相關的句子」用 query-term overlap 選取，不是支持／反駁分類器。
+- OpenAlex 的 title matching 仍可能找不到資料；找不到比錯配更安全。
+- 目前 baseline 只記錄單一 dense model；正式實驗應在 validation split 比較後再凍結設定。
+- Streamlit 適合課堂 MVP 與單機 demo，不是高併發服務架構。
+
+## 組員
+
+- B12705011 黃元翔
+- B12705057 陳以倫
+- R15725045 王灝融
+- B10801025 劉家齊
+
+## 資料與方法來源
+
+- [BEIR datasets](https://github.com/beir-cellar/beir/wiki/Datasets-available)
+- [SciFact paper](https://aclanthology.org/2020.emnlp-main.609/)
+- [Sentence Transformers semantic search](https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html)
+- [OpenAlex API documentation](https://docs.openalex.org/)
