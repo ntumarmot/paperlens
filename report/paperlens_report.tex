@@ -1,0 +1,487 @@
+% PaperLens term project report (ACM sigconf). Compile with: latexmk -xelatex paperlens_report.tex
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{xeCJK}
+\setCJKmainfont{Heiti TC}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+\settopmatter{printacmref=false}
+\emergencystretch=1.5em
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+\title{PaperLens: Explainable Hybrid Retrieval of Scientific Literature for Claims}
+\subtitle{Introduction to Text Mining --- Term Project Report, Group 18}
+
+\author{黃元翔}
+\affiliation{\institution{National Taiwan University}\city{B12705011}\country{}}
+\author{陳以倫}
+\affiliation{\institution{National Taiwan University}\city{B12705057}\country{}}
+\author{王灝融}
+\affiliation{\institution{National Taiwan University}\city{R15725045}\country{}}
+\author{劉家齊}
+\affiliation{\institution{National Taiwan University}\city{B10801025}\country{}}
+
+\renewcommand{\shortauthors}{Group 18}
+
+\begin{abstract}
+Given a short scientific claim such as \emph{``Vitamin D supplementation reduces respiratory infection risk''},
+a reader usually wants to know which papers discuss it before deciding whether to believe it.
+PaperLens is an interactive retrieval system that answers this need. It combines a lexical ranker (BM25),
+a semantic ranker (a Sentence-Transformers bi-encoder), and Reciprocal Rank Fusion (RRF), and it explains
+every ranking with matched terms, per-method ranks, and the most query-relevant sentence. We evaluate PaperLens
+on the BEIR version of SciFact (5{,}183 abstracts, 300 test claims). BM25 alone reaches nDCG@10 of 0.647,
+the dense model 0.545, and default RRF 0.641 with the best Recall@10 (0.783). An analysis of
+per-query hits shows the two rankers are complementary: 20 claims are found only by the dense model.
+Tuning the fusion on the \emph{training} split ($k{=}1$) and evaluating once on test raises hybrid
+retrieval to nDCG@10 0.653 and Recall@10 0.797, above both single rankers on every metric. Pseudo-relevance
+feedback improves recall but hurts early precision. We release the system as a reproducible Streamlit
+application backed by an automated test suite.
+\end{abstract}
+
+\keywords{information retrieval, BM25, dense retrieval, reciprocal rank fusion, scientific claims, SciFact}
+
+\maketitle
+
+%--------------------------------------------------------------------------
+\section{Purpose of the Project}
+
+Scientific claims circulate faster than the papers behind them. Health news, social media posts, and even
+student essays routinely state results (``drug X lowers risk Y'') without citations. Checking such a claim
+starts with a retrieval problem: \emph{find the abstracts that talk about it}. Only then can a human, or
+a downstream fact-verification model~\cite{wadden2020scifact}, judge whether the evidence supports or refutes it.
+
+General web search is a poor fit for this first step. It mixes peer-reviewed work with commentary, and it gives
+no reason for its ranking. Domain search engines index papers but rely mostly on keyword matching, which fails
+when the claim paraphrases the paper (``heart attack'' vs.\ ``myocardial infarction''). Neural retrievers handle
+paraphrase but are opaque and can drift toward topically similar yet irrelevant documents.
+
+PaperLens has three goals:
+\begin{enumerate}
+  \item \textbf{Effective retrieval.} Given a claim, rank the abstracts that discuss it as high as possible,
+        combining the precision of exact term matching with the robustness of semantic matching.
+  \item \textbf{Explainability.} Show \emph{why} a paper was retrieved: which query terms matched, where each
+        ranker placed it, and which sentence is most related to the claim.
+  \item \textbf{Reproducible evaluation.} Report standard IR metrics on a public benchmark with a fixed protocol,
+        so every number in this report can be regenerated from the repository.
+\end{enumerate}
+
+We deliberately scope the system as \emph{retrieval}, not verification. A retrieved paper is ``related'', which does
+not mean it supports the claim, and the interface states this explicitly to avoid misleading users.
+
+\textbf{Related work.} Probabilistic ranking with BM25~\cite{robertson2009bm25} has been the default first-stage
+retriever for decades. Dense passage retrieval~\cite{karpukhin2020dpr} showed that learned bi-encoders can outperform
+BM25 when trained on in-domain data, but the BEIR benchmark~\cite{thakur2021beir} found that in \emph{zero-shot}
+settings, where the model has never seen the target domain, BM25 remains surprisingly strong, and SciFact is one of
+the datasets where it is hardest to beat. Combining lexical and neural signals is therefore attractive; RRF~\cite{cormack2009rrf}
+is a simple unsupervised way to do so that needs no score calibration. The SciFact authors~\cite{wadden2020scifact}
+built a full verification pipeline (abstract retrieval, rationale selection, and label prediction) and showed that
+errors in the first retrieval stage propagate to the final verdict. PaperLens focuses on that first stage and on
+making its output inspectable by a human.
+
+%--------------------------------------------------------------------------
+\section{Our Solution}
+
+\subsection{System Overview}
+
+Figure~\ref{fig:pipeline} shows the pipeline. A claim is sent in parallel to a lexical and a semantic ranker;
+each returns a candidate pool, and RRF merges the two rankings. An optional query-expansion step rewrites the
+claim before retrieval. The result list carries explanation data from both rankers. Offline, the same service
+is called by an evaluation module that scores the rankings against SciFact relevance judgments (qrels).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=7mm, inner sep=3pt},
+  opt/.style={box, dashed},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[box] (q) {Claim};
+  \node[opt, right=of q] (prf) {PRF\\(optional)};
+  \node[box, above right=2mm and 6mm of prf] (bm) {BM25\\top-50};
+  \node[box, below right=2mm and 6mm of prf] (de) {Dense\\top-50};
+  \node[box, right=14mm of prf] (rrf) {RRF};
+  \node[box, right=of rrf] (out) {Ranked list\\+ explanations};
+  \node[box, below=6mm of out, fill=gray!10] (ev) {Evaluation\\(qrels)};
+  \draw[arr] (q) -- (prf);
+  \draw[arr] (prf) |- (bm);
+  \draw[arr] (prf) |- (de);
+  \draw[arr] (bm) -| (rrf);
+  \draw[arr] (de) -| (rrf);
+  \draw[arr] (rrf) -- (out);
+  \draw[arr] (out) -- (ev);
+\end{tikzpicture}
+\caption{PaperLens retrieval pipeline. Both rankers retrieve a pool of 50 candidates (or $4\times$ the requested
+depth if larger); RRF fuses their ranks.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Text Processing}
+All rankers index the concatenation of a paper's title and abstract. Our tokenizer lowercases text and extracts
+alphanumeric tokens with the pattern \texttt{[A-Za-z0-9]+([-'][A-Za-z0-9]+)*}. Keeping internal hyphens is a
+deliberate choice for biomedical text, where \texttt{T-cell}, \texttt{IL-6}, or \texttt{Cas9-mediated} carry
+meaning as single units. We do not stem, because stemming conflates gene and protein names that differ by a
+suffix. A 28-word stopword list is applied only for explanations and query expansion, not for BM25 scoring,
+since IDF already discounts frequent words.
+
+\subsection{Lexical Ranker: BM25}
+We implement Okapi BM25~\cite{robertson2009bm25} from scratch so that the score of every query term can be
+reported. For query $Q$ and document $D$,
+\begin{equation}
+\mathrm{BM25}(Q,D)=\sum_{t\in Q}\mathrm{IDF}(t)\,\frac{f_{t,D}\,(k_1+1)}{f_{t,D}+k_1\bigl(1-b+b\,\frac{|D|}{\mathrm{avgdl}}\bigr)},
+\end{equation}
+with $\mathrm{IDF}(t)=\ln\bigl(1+\frac{N-n_t+0.5}{n_t+0.5}\bigr)$, $k_1=1.5$, and $b=0.75$. On SciFact,
+$N=5{,}183$ and $\mathrm{avgdl}=218$ tokens. Each per-term summand is kept and shown to the user as the
+``matched terms'' of a result, ordered by contribution.
+
+\subsection{Semantic Ranker: Dense Retrieval}
+The dense ranker uses the model \texttt{multi-qa-Mini\-LM-L6-cos-v1}, a 6-layer MiniLM~\cite{wang2020minilm} bi-encoder
+trained with the Sentence-Transformers framework~\cite{reimers2019sbert} on 215M question--answer pairs.
+Documents and queries are embedded into 384-dimensional L2-normalized vectors, so cosine similarity is a dot
+product. Because the model is small, the whole corpus is encoded in under a minute on a laptop CPU.
+
+Document embeddings are cached on disk as a NumPy archive. The file name contains a SHA-256 fingerprint of
+the model name and of every document ID and text, so any change to the corpus or the model invalidates the
+cache automatically and stale vectors are never served.
+
+\subsection{Rank Fusion: RRF}
+BM25 scores are unbounded (typically 5--40), while cosine similarities lie in $[-1,1]$; adding them directly
+would let BM25 dominate. Instead of calibrating scores, we use Reciprocal Rank Fusion~\cite{cormack2009rrf},
+which only needs ranks:
+\begin{equation}
+\mathrm{RRF}(D)=\sum_{m\in\{\text{bm25},\,\text{dense}\}} \frac{w_m}{k+\mathrm{rank}_m(D)}.
+\end{equation}
+A document absent from one pool receives no contribution from that ranker. The default setting
+$k=60$, $w_m=1$ follows the original paper. Ties are broken by document ID, so results are deterministic.
+
+\subsection{Query Expansion by Pseudo-Relevance Feedback}
+As an optional experiment we implement a light form of pseudo-relevance feedback
+(PRF)~\cite{rocchio1971,lavrenko2001relevance}. We take the top-3 BM25 documents for the original claim,
+collect their non-stopword tokens of length $>2$ that are not already in the claim, and score each term $t$ by
+\begin{equation}
+s(t)=\log(1+\mathrm{tf}_t)\,\bigl(1+\mathrm{df}_t/3\bigr),
+\end{equation}
+where $\mathrm{tf}_t$ is the term's total frequency and $\mathrm{df}_t$ the number of feedback documents
+containing it. The top-3 terms are appended to the claim, and the interface lists them so the user sees
+exactly how the query changed.
+
+\subsection{Explanations and Interface}
+Each result card in the Streamlit interface shows: the title, year, and abstract; the matched query terms with
+their BM25 contributions; the rank and raw score from each ranker; and the ``most relevant sentence'', chosen as
+the abstract sentence with the largest log-scaled overlap with the claim's terms. Optionally, the system queries
+OpenAlex~\cite{priem2022openalex} for authors, citation counts, and a DOI link. To avoid attaching metadata of
+the wrong paper, a match is accepted only when the normalized title similarity is at least 0.88; results are
+cached locally so the demo also works offline. Figure~\ref{fig:card} shows the information a result card carries
+for a real SciFact claim.
+
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}\footnotesize
+\textbf{Claim:} \emph{Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune
+response when there are increased levels of Ca$^{2+}$ in the cytosol.}\\[3pt]
+\hrule\vspace{3pt}
+\textbf{Rank 1} \hfill RRF score 0.0296\\
+\textbf{Golli protein negatively regulates store depletion-induced calcium influx in T cells.}\\[2pt]
+\textit{Most relevant sentence:} ``Golli-deficient T cells were hyperproliferative and showed enhanced calcium entry upon
+T cell receptor stimulation.''\\[2pt]
+\textit{Matched terms:} golli-deficient, ca2, \ldots\\[2pt]
+\textit{Ranking details:} BM25 rank 16 (score 16.07) \quad Dense rank 1 (cosine 0.641)
+\end{minipage}}
+\caption{A result card produced by PaperLens (hybrid, SciFact). The relevant abstract is only 16th for BM25 but first for
+the dense ranker, and RRF ($1/(60{+}16)+1/(60{+}1)$) lifts it to the top. The card exposes all of this to the user.}
+\label{fig:card}
+\end{figure}
+
+\subsection{Engineering}
+The code is a Python 3.12 package (about 1{,}500 lines) with a locked dependency file for reproducible installs.
+Scripts download SciFact and pre-build indexes; a 12-document synthetic corpus lets the application start on a
+fresh machine without network access. A suite of 14 automated tests covers dataset validation, BM25 ranking,
+embedding caching, RRF, query expansion, every metric, the OpenAlex client, and end-to-end search.
+
+%--------------------------------------------------------------------------
+\section{System Outcomes}
+
+\subsection{Experimental Setup}
+\textbf{Data.} We use SciFact~\cite{wadden2020scifact} as distributed by BEIR~\cite{thakur2021beir}: 5{,}183
+abstracts and expert-written claims. The test split has 300 claims with 339 relevant (claim, abstract) pairs,
+i.e., most claims have exactly one relevant abstract. The train split (809 claims with qrels) is used only for
+tuning in Section~\ref{sec:tuning}.
+
+\textbf{Metrics.} We report nDCG@10~\cite{jarvelin2002ndcg}, MAP@10, MRR@10, Recall@10, and P@10, averaged
+over queries. MAP@10 divides by the total number of relevant documents, so missed documents count against it.
+Because claims have about 1.1 relevant documents on average, P@10 is bounded near 0.11 and is less informative
+than Recall@10.
+
+\textbf{Protocol.} Unless noted, settings are fixed in advance ($k_1{=}1.5$, $b{=}0.75$, RRF $k{=}60$, equal
+weights, pool size 50, no PRF). Test-set numbers are computed once per configuration; no test-set result was
+used to choose a parameter. All runs use a laptop CPU.
+
+\subsection{Main Results}
+
+\begin{table}[t]
+\caption{Retrieval effectiveness on the SciFact test split (300 claims). Best value per column in bold.}
+\label{tab:main}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Method & nDCG@10 & MAP@10 & MRR@10 & R@10 & P@10 \\
+\midrule
+BM25            & \textbf{0.647} & \textbf{0.602} & \textbf{0.611} & 0.771 & 0.085 \\
+Dense (MiniLM)  & 0.545 & 0.502 & 0.517 & 0.658 & 0.075 \\
+Hybrid (RRF)    & 0.641 & 0.590 & 0.603 & \textbf{0.783} & \textbf{0.088} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main} gives the main comparison. BM25 is a strong baseline on SciFact, consistent with the BEIR
+finding that lexical matching is hard to beat on this dataset~\cite{thakur2021beir}. Claims are written by experts
+who reuse the paper's vocabulary: gene names, drugs, and measurement terms appear verbatim, which is exactly what
+BM25 rewards.
+
+The general-purpose dense model trails by 0.10 nDCG@10. It was trained on web question answering, not on
+biomedical text, and its 384-dimensional vector must compress a whole abstract. It tends to retrieve papers on the
+right topic but not about the specific finding.
+
+Default RRF achieves the highest Recall@10 and P@10, meaning it places \emph{more} relevant documents in the top
+ten, but its nDCG and MAP are slightly below BM25: some relevant documents that BM25 put at rank 1 are pushed a
+few places down by dense candidates. Per query, hybrid beats BM25 on 61 claims, loses on 57, and ties on 182.
+
+\subsection{Are the Two Rankers Complementary?}
+
+Fusion can only help if the rankers fail on different claims. Table~\ref{tab:hits} counts, for each test claim,
+whether at least one relevant abstract appears in each ranker's top~10.
+
+\begin{table}[t]
+\caption{Test claims with at least one relevant abstract in the top~10 (``hit@10''), by ranker.}
+\label{tab:hits}
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Outcome & Claims \\
+\midrule
+Found by both BM25 and Dense & 182 \\
+Found by BM25 only & 55 \\
+Found by Dense only & 20 \\
+Found by neither & 43 \\
+\midrule
+Found by Hybrid (RRF, $k{=}60$) & 239 / 257 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dense model is weaker overall but rescues 20 claims that BM25 misses entirely. One example is
+\emph{``Golli-deficient T-cells prefer to differentiate into an anergic phenotype\ldots when there are increased
+levels of Ca$^{2+}$ in the cytosol''}: BM25 scores nDCG 0 because its relevant abstract describes the mechanism
+with different wording, while the dense ranker and the hybrid both place it first. Conversely, for
+\emph{``Albendazole is used to treat lymphatic filariasis''} the rare drug name gives BM25 a perfect ranking that the
+dense model misses. If we could pick the better ranker per query, nDCG@10 would reach 0.715 (an oracle upper bound),
+far above either ranker alone. Hybrid recovers 239 of the 257 claims found by at least one ranker.
+Table~\ref{tab:cases} lists the claims where the two rankers disagree most.
+
+\begin{table}[t]
+\caption{Per-claim nDCG@10 for the claims with the largest disagreement between BM25 and Dense (test split).}
+\label{tab:cases}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.56\columnwidth}ccc@{}}
+\toprule
+Claim (abridged) & BM25 & Dense & Hybrid \\
+\midrule
+Golli-deficient T-cells prefer to differentiate into an anergic phenotype \ldots & 0.00 & 1.00 & 1.00 \\
+High dietary calcium intakes are unnecessary for prevention of secondary hyperparathyroidism \ldots & 0.00 & 1.00 & 0.39 \\
+Silencing of Bcl2 is important for the maintenance and progression of tumors. & 0.00 & 1.00 & 0.36 \\
+\midrule
+Albendazole is used to treat lymphatic filariasis. & 1.00 & 0.00 & 0.50 \\
+All hematopoietic stem cells segregate their chromosomes randomly. & 1.00 & 0.00 & 0.33 \\
+CR is associated with higher methylation age. & 1.00 & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table also exposes the weakness of default RRF. When only one ranker finds the relevant abstract, the fused
+score of that abstract is roughly halved, and documents that \emph{both} rankers place in the middle of their lists
+overtake it. For the last claim, the short abbreviation ``CR'' is matched literally by BM25 but gives the dense model little
+to work with, and the relevant abstract drops out of the hybrid top~10 altogether. This motivates the tuning experiment below.
+
+\subsection{Tuning the Fusion}
+\label{sec:tuning}
+
+The default $k=60$ was proposed for fusing many TREC runs of similar quality. With only two rankers of
+\emph{unequal} quality, a smaller $k$ may be better: a small $k$ makes the top positions much more valuable than
+lower ones, so a document ranked first by either ranker is likely to stay near the top. We searched
+$k\in\{1,5,10,30,60\}$ and dense weight $w\in\{0.25,0.5,0.75,1.0\}$ on the \emph{training} split only.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.4cm,
+  xmode=log, log basis x=10,
+  xtick={1,5,10,30,60}, xticklabels={1,5,10,30,60},
+  xlabel={RRF constant $k$ (log scale)}, ylabel={nDCG@10 (train)},
+  ymin=0.65, ymax=0.685,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=3},
+  legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=4, draw=none},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  grid=major, grid style={gray!20}]
+\addplot+[mark=*, thick] coordinates {(1,0.6809) (5,0.6792) (10,0.6731) (30,0.6619) (60,0.6591)};
+\addlegendentry{$w{=}1.0$}
+\addplot+[mark=square*, thick] coordinates {(1,0.6783) (5,0.6790) (10,0.6751) (30,0.6613) (60,0.6580)};
+\addlegendentry{$w{=}0.75$}
+\addplot+[mark=triangle*, thick] coordinates {(1,0.6712) (5,0.6748) (10,0.6712) (30,0.6677) (60,0.6624)};
+\addlegendentry{$w{=}0.5$}
+\addplot+[mark=diamond*, thick] coordinates {(1,0.6570) (5,0.6581) (10,0.6607) (30,0.6613) (60,0.6637)};
+\addlegendentry{$w{=}0.25$}
+\end{axis}
+\end{tikzpicture}
+\caption{Grid search of RRF parameters on the SciFact train split (809 claims). $w$ is the dense weight; BM25
+has weight 1.}
+\label{fig:sweep}
+\end{figure}
+
+Figure~\ref{fig:sweep} shows that, for equal weights, nDCG decreases steadily as $k$ grows: $k=1$ gives 0.681
+versus 0.659 for $k=60$. Lowering the dense weight helps at $k=60$ but not at small $k$, since both changes
+reduce how much a mid-ranked dense candidate can displace BM25's top hits. The best configuration is $k=1$, $w=1$.
+
+\begin{table}[t]
+\caption{Test results of the RRF setting selected on the train split, compared with the defaults.}
+\label{tab:tuned}
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Method & nDCG@10 & MAP@10 & MRR@10 & R@10 \\
+\midrule
+BM25                         & 0.647 & 0.602 & 0.611 & 0.771 \\
+Hybrid, $k{=}60$ (default)   & 0.641 & 0.590 & 0.603 & 0.783 \\
+Hybrid, $k{=}1$ (tuned)      & \textbf{0.653} & \textbf{0.603} & \textbf{0.612} & \textbf{0.797} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Evaluated once on the test split (Table~\ref{tab:tuned}), the tuned fusion is the best method on every metric,
+improving nDCG@10 by 0.006 over BM25 and Recall@10 by 0.026. The nDCG gain is small and we do not claim it is
+statistically significant, but the recall gain is consistent with the complementarity analysis.
+
+\subsection{Effect of Query Expansion}
+
+\begin{table}[t]
+\caption{Effect of pseudo-relevance feedback (top-3 documents, 3 added terms) on the test split.}
+\label{tab:prf}
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Method & nDCG@10 & $\Delta$ & R@10 & $\Delta$ \\
+\midrule
+BM25 + PRF    & 0.610 & $-0.036$ & 0.760 & $-0.011$ \\
+Dense + PRF   & 0.555 & $+0.011$ & 0.685 & $+0.027$ \\
+Hybrid + PRF  & 0.618 & $-0.022$ & 0.792 & $+0.009$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:prf} shows that PRF is not a free improvement. It slightly helps the dense ranker and the
+recall of the hybrid, but it lowers BM25's nDCG@10 by 0.036 and MRR by 0.046. SciFact claims are already
+precise; when the top-3 feedback documents are off-topic, the appended terms pull the query further away
+(\emph{query drift}). We therefore leave PRF off by default and expose it as an opt-in switch whose added terms
+are displayed.
+
+\subsection{Interactive Behaviour}
+In the interface, a hybrid query over the full corpus takes about 40\,ms after the model is loaded; loading the
+dense model for the first query takes several seconds and is cached for the session. We also observed a practical
+weakness during testing: queries on topics outside the corpus (e.g., caffeine and exam performance) still return
+ten results whose RRF scores differ by less than $10^{-3}$, so trivial edits such as adding an apostrophe can reorder
+them. The matched-term display makes such weak matches visible, but the system does not yet abstain.
+
+%--------------------------------------------------------------------------
+\section{Conclusions}
+
+PaperLens shows that a transparent hybrid of classical and neural retrieval is a practical tool for finding the
+literature behind scientific claims. Our main findings are:
+\begin{itemize}
+  \item On SciFact, a carefully implemented BM25 is hard to beat (nDCG@10 0.647); a small general-purpose dense
+        model is clearly weaker (0.545).
+  \item The two rankers are complementary: 20 test claims are retrieved only by the dense model, and an oracle
+        that picks the better ranker per claim would reach 0.715.
+  \item RRF with the textbook $k=60$ improves recall but not ranking quality. Selecting $k=1$ on the train split
+        makes hybrid retrieval the best method on all metrics on test (nDCG@10 0.653, Recall@10 0.797).
+  \item Pseudo-relevance feedback trades early precision for recall and should stay optional.
+\end{itemize}
+
+\textbf{Limitations and future work.} The dense model was not trained on biomedical text; a domain model such as
+SPECTER or a model fine-tuned on SciFact's train claims would likely close much of the gap with BM25. A cross-encoder
+re-ranker over the fused top-50 could convert the extra recall into higher precision. The ``most relevant sentence''
+is selected by term overlap and is not a support/refute classifier; adding a verification model in the style of
+SciFact's rationale selection would turn PaperLens from a retrieval tool into a claim-checking assistant. Finally,
+the system should detect when no document is a strong match and say so, rather than always returning ten results.
+
+%--------------------------------------------------------------------------
+\begin{thebibliography}{10}
+
+\bibitem{cormack2009rrf}
+Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B\"uttcher. 2009.
+\newblock Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods.
+\newblock In \emph{Proceedings of SIGIR 2009}. 758--759.
+
+\bibitem{jarvelin2002ndcg}
+Kalervo J\"arvelin and Jaana Kek\"al\"ainen. 2002.
+\newblock Cumulated Gain-Based Evaluation of IR Techniques.
+\newblock \emph{ACM Transactions on Information Systems} 20, 4 (2002), 422--446.
+
+\bibitem{karpukhin2020dpr}
+Vladimir Karpukhin, Barlas O\u{g}uz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih. 2020.
+\newblock Dense Passage Retrieval for Open-Domain Question Answering.
+\newblock In \emph{Proceedings of EMNLP 2020}. 6769--6781.
+
+\bibitem{lavrenko2001relevance}
+Victor Lavrenko and W.~Bruce Croft. 2001.
+\newblock Relevance-Based Language Models.
+\newblock In \emph{Proceedings of SIGIR 2001}. 120--127.
+
+\bibitem{priem2022openalex}
+Jason Priem, Heather Piwowar, and Richard Orr. 2022.
+\newblock OpenAlex: A Fully-Open Index of Scholarly Works, Authors, Venues, Institutions, and Concepts.
+\newblock \emph{arXiv preprint arXiv:2205.01833}.
+
+\bibitem{reimers2019sbert}
+Nils Reimers and Iryna Gurevych. 2019.
+\newblock Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks.
+\newblock In \emph{Proceedings of EMNLP-IJCNLP 2019}. 3982--3992.
+
+\bibitem{robertson2009bm25}
+Stephen Robertson and Hugo Zaragoza. 2009.
+\newblock The Probabilistic Relevance Framework: BM25 and Beyond.
+\newblock \emph{Foundations and Trends in Information Retrieval} 3, 4 (2009), 333--389.
+
+\bibitem{rocchio1971}
+J.~J. Rocchio. 1971.
+\newblock Relevance Feedback in Information Retrieval.
+\newblock In \emph{The SMART Retrieval System: Experiments in Automatic Document Processing}. Prentice-Hall, 313--323.
+
+\bibitem{thakur2021beir}
+Nandan Thakur, Nils Reimers, Andreas R\"uckl\'e, Abhishek Srivastava, and Iryna Gurevych. 2021.
+\newblock BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models.
+\newblock In \emph{NeurIPS 2021 Datasets and Benchmarks Track}.
+
+\bibitem{wadden2020scifact}
+David Wadden, Shanchuan Lin, Kyle Lo, Lucy~Lu Wang, Madeleine van~Zuylen, Arman Cohan, and Hannaneh Hajishirzi. 2020.
+\newblock Fact or Fiction: Verifying Scientific Claims.
+\newblock In \emph{Proceedings of EMNLP 2020}. 7534--7550.
+
+\bibitem{wang2020minilm}
+Wenhui Wang, Furu Wei, Li Dong, Hangbo Bao, Nan Yang, and Ming Zhou. 2020.
+\newblock MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers.
+\newblock In \emph{Advances in NeurIPS 2020}.
+
+\end{thebibliography}
+
+\end{document}
