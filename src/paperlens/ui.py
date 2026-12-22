@@ -79,6 +79,7 @@ p, li, label, [data-testid="stCaptionContainer"] { line-height: 1.55; }
   margin: 0.8rem 0;
   padding: 0.65rem 0.85rem;
 }
+.pl-evidence-source { color: #64748B; font-size: 0.8rem; font-weight: 400; }
 .pl-rank {
   color: var(--pl-accent);
   font-size: 0.83rem;
@@ -146,10 +147,14 @@ def badges(values: list[str], *, accent: bool = False) -> str:
     return "".join(f'<span class="pl-badge{modifier}">{safe(value)}</span>' for value in values)
 
 
+EVIDENCE_SOURCE_NOTE = "依查詢詞重疊選出"
+NO_OVERLAP_NOTE = "摘要中沒有句子包含查詢詞；這篇可能是靠語意相似度（Dense）找到的。"
+
+
 def evidence_box(sentence: str) -> str:
-    if not sentence:
-        return ""
-    return (
-        '<div class="pl-evidence"><strong>最可能相關的句子</strong><br>'
-        f"{safe(sentence)}</div>"
+    heading = (
+        "<strong>最可能相關的句子</strong>"
+        f'<span class="pl-evidence-source"> · {EVIDENCE_SOURCE_NOTE}</span>'
     )
+    body = safe(sentence) if sentence else f"<em>{NO_OVERLAP_NOTE}</em>"
+    return f'<div class="pl-evidence">{heading}<br>{body}</div>'

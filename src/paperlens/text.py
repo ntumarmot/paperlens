@@ -59,20 +59,23 @@ def split_sentences(text: str) -> list[str]:
 def best_matching_sentence(text: str, query: str) -> str:
     """Return the sentence with the largest query-term overlap.
 
-    This is an explanation aid, not a factual entailment judgment.
+    Returns an empty string when no sentence shares a query term, so that a
+    semantically retrieved document is never shown with an arbitrary
+    sentence. This is an explanation aid, not a factual entailment judgment.
     """
 
     query_terms = set(tokenize(query, remove_stopwords=True))
     sentences = split_sentences(text)
-    if not sentences:
-        return text[:320]
 
     def sentence_score(sentence: str) -> tuple[float, int]:
         counts = Counter(tokenize(sentence, remove_stopwords=True))
         overlap = sum(1.0 + math.log(counts[term]) for term in query_terms if counts[term])
         return overlap, -len(sentence)
 
-    return max(sentences, key=sentence_score)
+    if not sentences:
+        return ""
+    best = max(sentences, key=sentence_score)
+    return best if sentence_score(best)[0] > 0 else ""
 
 
 def normalize_title(title: str) -> str:
