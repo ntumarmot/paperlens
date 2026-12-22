@@ -13,15 +13,29 @@ import numpy as np
 from paperlens.models import Document, SearchHit
 from paperlens.text import best_matching_sentence
 
-DEFAULT_MODEL = "sentence-transformers/multi-qa-MiniLM-L6-cos-v1"
+# Selected on SciFact train qrels; see scripts/compare_dense_models.py.
+DEFAULT_MODEL = "BAAI/bge-base-en-v1.5"
+
+# Some retrieval models were trained with fixed instruction prefixes; omitting
+# them noticeably hurts quality. Values are (query prefix, document prefix).
+MODEL_PREFIXES: dict[str, tuple[str, str]] = {
+    "BAAI/bge-small-en-v1.5": ("Represent this sentence for searching relevant passages: ", ""),
+    "BAAI/bge-base-en-v1.5": ("Represent this sentence for searching relevant passages: ", ""),
+    "intfloat/e5-small-v2": ("query: ", "passage: "),
+    "intfloat/e5-base-v2": ("query: ", "passage: "),
+}
 
 
 class DenseModelError(RuntimeError):
     """Raised when a sentence-transformer model cannot be loaded."""
 
 
-def _document_fingerprint(documents: Sequence[Document], model_name: str) -> str:
+def _document_fingerprint(
+    documents: Sequence[Document], model_name: str, document_prefix: str = ""
+) -> str:
     digest = hashlib.sha256(model_name.encode("utf-8"))
+    if document_prefix:
+        digest.update(document_prefix.encode("utf-8"))
     for document in documents:
         digest.update(document.doc_id.encode("utf-8"))
         digest.update(document.searchable_text.encode("utf-8"))
@@ -45,6 +59,7 @@ class DenseRetriever:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self._model = model
         self._embeddings: np.ndarray | None = None
+        self.query_prefix, self.document_prefix = MODEL_PREFIXES.get(model_name, ("", ""))
 
     @property
     def model(self) -> Any:
@@ -61,7 +76,7 @@ class DenseRetriever:
 
     @property
     def fingerprint(self) -> str:
-        return _document_fingerprint(self.documents, self.model_name)
+        return _document_fingerprint(self.documents, self.model_name, self.document_prefix)
 
     @property
     def cache_path(self) -> Path:
@@ -79,7 +94,7 @@ class DenseRetriever:
                 self._embeddings = embeddings.astype(np.float32, copy=False)
                 return self._embeddings
 
-        texts = [document.searchable_text for document in self.documents]
+        texts = [self.document_prefix + document.searchable_text for document in self.documents]
         embeddings = self.model.encode(
             texts,
             batch_size=batch_size,
@@ -99,7 +114,10 @@ class DenseRetriever:
             return []
         embeddings = self.build_index()
         query_embedding = self.model.encode(
-            [query], normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False
+            [self.query_prefix + query],
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+            show_progress_bar=False,
         )[0]
         scores = embeddings @ np.asarray(query_embedding, dtype=np.float32)
         limit = min(max(top_k, 1), len(self.documents))

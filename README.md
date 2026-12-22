@@ -71,7 +71,7 @@ uv run streamlit run app.py
 ```
 
 第一個指令會下載約 2.7 MiB 的 BEIR SciFact 壓縮檔；第二個指令會下載
-`sentence-transformers/multi-qa-MiniLM-L6-cos-v1` 並建立 5,183 篇論文的 embeddings。
+`BAAI/bge-base-en-v1.5`（約 440 MB）並建立 5,183 篇論文的 embeddings。
 完成後，在左側「資料集」切換成「SciFact（正式資料）」即可。
 
 若展示電腦可能沒有網路，請在有網路時先執行上述三個步驟。正式資料、模型索引與虛擬環境
@@ -90,40 +90,53 @@ uv run streamlit run app.py
 在結果卡片展開「排名細節與 OpenAlex 資料」，再按查詢按鈕。成功配對的簡化結果會寫入
 `data/openalex_cache.json`。標題相似度低於門檻時，系統寧可不配對，也不會寫入可能錯誤的結果。
 
-## 實測 baseline
+## 實測結果
 
-以下數字是本機實際跑出的結果，不是 proposal 中的預估值：
-
-- Dataset：BEIR SciFact test qrels
-- Corpus：5,183 documents
-- Queries：300 個有 test qrels 的 queries
-- Dense model：`sentence-transformers/multi-qa-MiniLM-L6-cos-v1`
-- Evaluation depth：10
-- Query expansion：關閉
+以下數字都是本機實際跑出的結果（BEIR SciFact test：5,183 篇論文、300 個 queries，評估深度 10，
+不使用 query expansion）。所有參數與模型都**只依 train qrels 選擇**，test 只用來回報。
 
 | 方法 | MAP@10 | MRR@10 | Recall@10 | P@10 | nDCG@10 |
 |---|---:|---:|---:|---:|---:|
 | BM25 | 0.6024 | 0.6113 | 0.7712 | 0.0850 | 0.6468 |
-| Dense | 0.5025 | 0.5166 | 0.6584 | 0.0753 | 0.5446 |
-| Hybrid（RRF `k = 60`，原論文預設） | 0.5902 | 0.6027 | 0.7834 | 0.0877 | 0.6405 |
-| Hybrid（RRF `k = 1`，調參後，**目前預設**） | **0.6027** | **0.6122** | **0.7969** | **0.0890** | **0.6532** |
+| Dense（MiniLM） | 0.5025 | 0.5166 | 0.6584 | 0.0753 | 0.5446 |
+| Hybrid（MiniLM，RRF `k = 60`，原論文預設） | 0.5902 | 0.6027 | 0.7834 | 0.0877 | 0.6405 |
+| Hybrid（MiniLM，RRF `k = 1`，報告中的設定） | 0.6027 | 0.6122 | 0.7969 | 0.0890 | 0.6532 |
+| Dense（bge-base） | 0.6960 | 0.7069 | 0.8709 | 0.0983 | 0.7421 |
+| **Hybrid（bge-base，RRF `k = 1`、權重 1:3，目前預設）** | **0.6999** | **0.7116** | **0.8852** | **0.0997** | **0.7487** |
 
-用原論文預設 `k = 60` 時，Hybrid 的 Recall@10 最高，但 MAP@10 與 nDCG@10 不如 BM25。
-原因是 Dense 明顯比 BM25 弱，`k` 太大時，兩邊都排在中段的文件會擠掉只被其中一邊排在前面的正確答案。
+### RRF 調參（MiniLM）
 
-### RRF 調參
-
-BEIR SciFact 沒有 validation split，所以用 **train qrels（809 個 claims）** 調參，test 只在最後跑一次。
-搜尋範圍與報告相同：`k ∈ {1, 5, 10, 30, 60}`、Dense 權重 `w ∈ {0.25, 0.5, 0.75, 1.0}`（BM25 權重固定為 1），
-以 train nDCG@10 選出 `k = 1, w = 1`（train nDCG@10 0.681，BM25 為 0.639）。
+BEIR SciFact 沒有 validation split，所以用 **train qrels（809 個 claims）** 調參。
+搜尋 `k ∈ {1, 5, 10, 30, 60}`、Dense 權重 `w ∈ {0.25, 0.5, 0.75, 1.0}`（BM25 權重固定為 1），
+選出 `k = 1, w = 1`。原論文預設 `k = 60` 時，兩邊都排在中段的文件會擠掉只被其中一邊排在前面的正確答案。
 
 ```bash
-uv run python scripts/tune_rrf.py
+uv run python scripts/tune_rrf.py   # 結果：results/rrf_tuning.json
 ```
 
-完整 grid 與 test 結果在 [`results/rrf_tuning.json`](results/rrf_tuning.json)；
-`k = 60` 的舊結果仍保留在 [`results/scifact_test_baseline.json`](results/scifact_test_baseline.json)。
-預設值定義在 `src/paperlens/service.py` 的 `DEFAULT_RRF_K` 與 `DEFAULT_RRF_WEIGHTS`。
+### Dense 模型比較
+
+用同樣的 train-only 流程比較四個模型：每個模型各自在 train 上調 RRF
+（`k ∈ {1, 5, 10, 30, 60}`，Dense 權重擴大到 `{0.25, …, 5.0}`，也把「只用 Dense」當成一個選項），
+再依 train nDCG@10 選模型。BGE 與 E5 會自動加上它們訓練時使用的 query／passage 前綴。
+
+| Dense 模型 | 選出的 RRF | train Hybrid | test Dense | test Hybrid |
+|---|---|---:|---:|---:|
+| `multi-qa-MiniLM-L6-cos-v1` | k=1, w=1 | 0.681 | 0.545 | 0.653 |
+| `BAAI/bge-small-en-v1.5` | k=10, w=3 | 0.754 | 0.706 | 0.718 |
+| `intfloat/e5-small-v2` | k=1, w=1.5 | 0.733 | 0.696 | 0.727 |
+| **`BAAI/bge-base-en-v1.5`** | **k=1, w=3** | **0.774** | **0.742** | **0.749** |
+
+（數字皆為 nDCG@10。）換成更強的模型後，Dense 單獨就贏過 BM25，所以最佳權重偏向 Dense；
+BM25 仍能補回字面比對的案例，讓 Hybrid 在所有 test 指標上都是最好的。
+
+```bash
+uv run python scripts/compare_dense_models.py   # 結果：results/dense_model_comparison.json
+```
+
+預設值定義在 `src/paperlens/dense.py` 的 `DEFAULT_MODEL`，以及 `src/paperlens/service.py` 的
+`DEFAULT_RRF_K`、`DEFAULT_RRF_WEIGHTS`。舊的 `k = 60` 結果保留在
+[`results/scifact_test_baseline.json`](results/scifact_test_baseline.json)。
 
 ## 重現評估
 
@@ -159,6 +172,7 @@ paperlens/
 │   ├── download_scifact.py      # 下載並安全解壓縮 SciFact
 │   ├── build_indexes.py         # 建立 dense embeddings
 │   ├── tune_rrf.py              # 在 train 上調 RRF 參數
+│   ├── compare_dense_models.py  # 比較 Dense 模型
 │   └── prepare_demo.py          # demo 快速準備
 ├── src/paperlens/
 │   ├── bm25.py                  # BM25 與詞項貢獻
@@ -175,7 +189,7 @@ paperlens/
 - SciFact 的內容與 query 都是英文，目前 tokenizer 主要針對英文設計。
 - 「最可能相關的句子」用 query-term overlap 選取，不是支持／反駁分類器。
 - OpenAlex 的 title matching 仍可能找不到資料；找不到比錯配更安全。
-- 目前只比較過單一 dense model；換更強的模型（例如 `BAAI/bge-small-en-v1.5`）可能進一步提升 Hybrid。
+- `bge-base` 約 440 MB，第一次建立索引比 MiniLM 慢；展示前請先在有網路時跑完 `build_indexes.py`。
 - Streamlit 適合課堂 MVP 與單機 demo，不是高併發服務架構。
 
 ## 組員

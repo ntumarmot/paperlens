@@ -22,6 +22,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DENSE_WEIGHTS = (0.25, 0.5, 0.75, 1.0)
 RRF_KS = (1, 5, 10, 30, 60)
 TOP_K = 10
+# The report's tuning section used this model; keep it as the default so the
+# script reproduces results/rrf_tuning.json. Pass --dense-model for others.
+REPORT_MODEL = "sentence-transformers/multi-qa-MiniLM-L6-cos-v1"
 
 
 def _pools(service: PaperLensService, pool_size: int):
@@ -62,19 +65,22 @@ def _single(pools, qrels, index: int) -> dict[str, float]:
     return metrics
 
 
-def _service(split: str) -> PaperLensService:
+def _service(split: str, dense_model: str = REPORT_MODEL) -> PaperLensService:
     dataset = load_beir_dataset(PROJECT_ROOT / "data" / "scifact", name="scifact", split=split)
-    return PaperLensService(dataset, cache_dir=PROJECT_ROOT / "data" / "cache")
+    return PaperLensService(
+        dataset, cache_dir=PROJECT_ROOT / "data" / "cache", dense_model=dense_model
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--metric", default=f"nDCG@{TOP_K}")
+    parser.add_argument("--dense-model", default=REPORT_MODEL)
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "results" / "rrf_tuning.json")
     args = parser.parse_args()
     pool_size = max(TOP_K * 4, 50)
 
-    train = _service("train")
+    train = _service("train", args.dense_model)
     train_pools = _pools(train, pool_size)
     grid = []
     for k, dense_weight in itertools.product(RRF_KS, DENSE_WEIGHTS):
@@ -93,7 +99,7 @@ def main() -> None:
     best = max(grid, key=lambda row: row["metrics"][args.metric])
     print(f"Best on train: k={best['k']} weights={best['weights']}")
 
-    test = _service("test")
+    test = _service("test", args.dense_model)
     test_pools = _pools(test, pool_size)
     test_results = {
         "bm25": _single(test_pools, test.dataset.qrels, 0),
@@ -104,6 +110,7 @@ def main() -> None:
         ),
     }
     payload = {
+        "dense_model": args.dense_model,
         "selection_metric": args.metric,
         "tuning_split": "train",
         "train_queries": len(train_pools),

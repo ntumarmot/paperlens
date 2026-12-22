@@ -34,3 +34,25 @@ def test_dense_index_is_cached_and_searchable(tmp_path):
     second = second_retriever.build_index()
     np.testing.assert_allclose(first, second)
     assert second_retriever.search("aspirin platelet", top_k=1)[0].document.doc_id == "d1"
+
+
+class RecordingModel(FakeModel):
+    def __init__(self):
+        self.seen: list[str] = []
+
+    def encode(self, texts, **kwargs):
+        self.seen.extend(texts)
+        return super().encode(texts, **kwargs)
+
+
+def test_model_specific_prefixes_are_applied(tmp_path):
+    documents = [Document("d1", "Aspirin", "platelet aggregation")]
+    model = RecordingModel()
+    retriever = DenseRetriever(
+        documents, cache_dir=tmp_path, model_name="intfloat/e5-small-v2", model=model
+    )
+    retriever.search("aspirin", top_k=1)
+    assert model.seen == ["passage: Aspirin. platelet aggregation", "query: aspirin"]
+
+    plain = DenseRetriever(documents, cache_dir=tmp_path, model_name="fake", model=FakeModel())
+    assert plain.fingerprint != retriever.fingerprint

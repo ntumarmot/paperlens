@@ -11,9 +11,9 @@ from paperlens.hybrid import reciprocal_rank_fusion
 from paperlens.models import DatasetBundle, RetrievalMethod, SearchResponse
 from paperlens.query_expansion import expand_query
 
-# RRF defaults; see scripts/tune_rrf.py and results/rrf_tuning.json.
-DEFAULT_RRF_K = 1  # tuned on SciFact train qrels (nDCG@10)
-DEFAULT_RRF_WEIGHTS: tuple[float, float] = (1.0, 1.0)  # (BM25, Dense)
+# RRF defaults; see scripts/compare_dense_models.py and results/dense_model_comparison.json.
+DEFAULT_RRF_K = 1  # tuned with DEFAULT_MODEL on SciFact train qrels (nDCG@10)
+DEFAULT_RRF_WEIGHTS: tuple[float, float] = (1.0, 3.0)  # (BM25, Dense)
 
 
 class PaperLensService:
