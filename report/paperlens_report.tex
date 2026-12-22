@@ -39,8 +39,9 @@ on the BEIR version of SciFact (5{,}183 abstracts, 300 test claims). BM25 alone 
 the dense model 0.545, and default RRF 0.641 with the best Recall@10 (0.783). An analysis of
 per-query hits shows the two rankers are complementary: 20 claims are found only by the dense model.
 Tuning the fusion on the \emph{training} split ($k{=}1$) and evaluating once on test raises hybrid
-retrieval to nDCG@10 0.653 and Recall@10 0.797, above both single rankers on every metric. Pseudo-relevance
-feedback improves recall but hurts early precision. We release the system as a reproducible Streamlit
+retrieval to nDCG@10 0.653 and Recall@10 0.797, above both single rankers on every metric. Replacing the
+dense model with a stronger retrieval encoder, again selected on the training split, lifts the hybrid to
+nDCG@10 0.749 and Recall@10 0.885. Pseudo-relevance feedback improves recall but hurts early precision. We release the system as a reproducible Streamlit
 application backed by an automated test suite.
 \end{abstract}
 
@@ -143,7 +144,9 @@ $N=5{,}183$ and $\mathrm{avgdl}=218$ tokens. Each per-term summand is kept and s
 The dense ranker uses the model \texttt{multi-qa-Mini\-LM-L6-cos-v1}, a 6-layer MiniLM~\cite{wang2020minilm} bi-encoder
 trained with the Sentence-Transformers framework~\cite{reimers2019sbert} on 215M question--answer pairs.
 Documents and queries are embedded into 384-dimensional L2-normalized vectors, so cosine similarity is a dot
-product. Because the model is small, the whole corpus is encoded in under a minute on a laptop CPU.
+product. Because the model is small, the whole corpus is encoded in about 20 seconds on a laptop.
+Section~\ref{sec:models} compares it with three stronger encoders; the released system uses the selected one,
+\texttt{bge-base-en-v1.5}, with the instruction prefix it was trained with prepended to every query.
 
 Document embeddings are cached on disk as a NumPy archive. The file name contains a SHA-256 fingerprint of
 the model name and of every document ID and text, so any change to the corpus or the model invalidates the
@@ -157,7 +160,8 @@ which only needs ranks:
 \mathrm{RRF}(D)=\sum_{m\in\{\text{bm25},\,\text{dense}\}} \frac{w_m}{k+\mathrm{rank}_m(D)}.
 \end{equation}
 A document absent from one pool receives no contribution from that ranker. The default setting
-$k=60$, $w_m=1$ follows the original paper. Ties are broken by document ID, so results are deterministic.
+$k=60$, $w_m=1$ follows the original paper; Sections~\ref{sec:tuning} and~\ref{sec:models} select better values
+on the training split. Ties are broken by document ID, so results are deterministic.
 
 \subsection{Query Expansion by Pseudo-Relevance Feedback}
 As an optional experiment we implement a light form of pseudo-relevance feedback
@@ -192,7 +196,7 @@ T cell receptor stimulation.''\\[2pt]
 \textit{Matched terms:} golli-deficient, ca2, \ldots\\[2pt]
 \textit{Ranking details:} BM25 rank 16 (score 16.07) \quad Dense rank 1 (cosine 0.641)
 \end{minipage}}
-\caption{A result card produced by PaperLens (hybrid, SciFact). The relevant abstract is only 16th for BM25 but first for
+\caption{A result card produced by PaperLens (hybrid with MiniLM and default RRF $k{=}60$, SciFact). The relevant abstract is only 16th for BM25 but first for
 the dense ranker, and RRF ($1/(60{+}16)+1/(60{+}1)$) lifts it to the top. The card exposes all of this to the user.}
 \label{fig:card}
 \end{figure}
@@ -219,7 +223,8 @@ than Recall@10.
 
 \textbf{Protocol.} Unless noted, settings are fixed in advance ($k_1{=}1.5$, $b{=}0.75$, RRF $k{=}60$, equal
 weights, pool size 50, no PRF). Test-set numbers are computed once per configuration; no test-set result was
-used to choose a parameter. All runs use a laptop CPU.
+used to choose a parameter or a model. All runs use a single Apple-silicon laptop. Sections up to
+\ref{sec:tuning} use the MiniLM dense model; Section~\ref{sec:models} compares stronger models.
 
 \subsection{Main Results}
 
@@ -371,6 +376,71 @@ Evaluated once on the test split (Table~\ref{tab:tuned}), the tuned fusion is th
 improving nDCG@10 by 0.006 over BM25 and Recall@10 by 0.026. The nDCG gain is small and we do not claim it is
 statistically significant, but the recall gain is consistent with the complementarity analysis.
 
+\subsection{Choosing the Dense Model}
+\label{sec:models}
+
+The analysis above suggests that the weak dense ranker, not the fusion, is the bottleneck. We therefore compared
+MiniLM with three general-purpose retrieval encoders that were trained with contrastive objectives on much larger
+and more diverse corpora: \texttt{bge-small-en-v1.5} and \texttt{bge-base-en-v1.5}~\cite{xiao2023cpack}, and
+\texttt{e5-small-v2}~\cite{wang2022e5}. BGE models expect the query to start with a fixed instruction
+(\emph{``Represent this sentence for searching relevant passages:''}) and E5 models expect \emph{``query:''} and
+\emph{``passage:''} prefixes; we add these automatically, and the prefix is part of the embedding-cache fingerprint.
+
+The protocol is the same as in Section~\ref{sec:tuning}, applied per model: on the train split we search
+$k\in\{1,5,10,30,60\}$ and a wider dense weight $w\in\{0.25,0.5,0.75,1,1.5,2,3,5\}$, because a stronger dense
+ranker may deserve more weight than BM25; dense retrieval alone is also a candidate. The model is then chosen by
+train nDCG@10, and only afterwards are all models evaluated on test.
+
+\begin{table}[t]
+\caption{Dense models on SciFact (nDCG@10). The RRF setting and the selected model (bold) are chosen on train only;
+$w$ is the dense weight, with BM25 weight 1.}
+\label{tab:models}
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & & \multicolumn{2}{c}{Train} & \multicolumn{2}{c}{Test} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Dense model & RRF & Dense & Hybrid & Dense & Hybrid \\
+\midrule
+MiniLM-L6        & $k{=}1, w{=}1$   & 0.598 & 0.681 & 0.545 & 0.653 \\
+bge-small-v1.5   & $k{=}10, w{=}3$  & 0.748 & 0.754 & 0.706 & 0.718 \\
+e5-small-v2      & $k{=}1, w{=}1.5$ & 0.717 & 0.733 & 0.696 & 0.727 \\
+\textbf{bge-base-v1.5} & $k{=}1, w{=}3$ & \textbf{0.771} & \textbf{0.774} & \textbf{0.742} & \textbf{0.749} \\
+\midrule
+BM25 & --- & \multicolumn{2}{c}{0.639} & \multicolumn{2}{c}{0.647} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Test results of the final configuration (bge-base, RRF $k{=}1$, weights 1:3) against BM25 and the MiniLM
+hybrid of Table~\ref{tab:tuned}. Both hybrids use their train-selected RRF settings.}
+\label{tab:final}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Method & nDCG@10 & MAP@10 & MRR@10 & R@10 & P@10 \\
+\midrule
+BM25                    & 0.647 & 0.602 & 0.611 & 0.771 & 0.085 \\
+Hybrid, MiniLM  & 0.653 & 0.603 & 0.612 & 0.797 & 0.089 \\
+Dense, bge-base & 0.742 & 0.696 & 0.707 & 0.871 & 0.098 \\
+Hybrid, bge-base & \textbf{0.749} & \textbf{0.700} & \textbf{0.712} & \textbf{0.885} & \textbf{0.100} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:models} shows that the choice of encoder matters far more than the fusion parameters. Every
+newer model beats BM25 on its own, and \texttt{bge-base} improves dense nDCG@10 on test from 0.545 to 0.742.
+With a strong dense ranker the selected weights shift towards it ($w{=}3$), yet hybrid still beats dense alone on
+train for every model, so BM25 continues to add value. The gain from
+fusion shrinks, however: $+0.007$ nDCG@10 over dense alone for \texttt{bge-base}, compared with $+0.109$ for MiniLM.
+Table~\ref{tab:final} reports all metrics for the final configuration, which is the default of the released system.
+It is the best method on every metric and improves nDCG@10 by 0.102 and Recall@10 by 0.114 over BM25.
+
 \subsection{Effect of Query Expansion}
 
 \begin{table}[t]
@@ -396,8 +466,10 @@ precise; when the top-3 feedback documents are off-topic, the appended terms pul
 are displayed.
 
 \subsection{Interactive Behaviour}
-In the interface, a hybrid query over the full corpus takes about 40\,ms after the model is loaded; loading the
-dense model for the first query takes several seconds and is cached for the session. We also observed a practical
+In the interface, a hybrid query over the full corpus takes a median of 54\,ms with \texttt{bge-base} (45\,ms with
+MiniLM) after the model is loaded; loading the dense model for the first query takes several seconds and is cached
+for the session. Encoding the corpus once takes about 110 seconds with \texttt{bge-base}, against 20 seconds
+with MiniLM, and is done ahead of the demo. We also observed a practical
 weakness during testing: queries on topics outside the corpus (e.g., caffeine and exam performance) still return
 ten results whose RRF scores differ by less than $10^{-3}$, so trivial edits such as adding an apostrophe can reorder
 them. The matched-term display makes such weak matches visible, but the system does not yet abstain.
@@ -414,11 +486,14 @@ literature behind scientific claims. Our main findings are:
         that picks the better ranker per claim would reach 0.715.
   \item RRF with the textbook $k=60$ improves recall but not ranking quality. Selecting $k=1$ on the train split
         makes hybrid retrieval the best method on all metrics on test (nDCG@10 0.653, Recall@10 0.797).
+  \item The dense encoder matters most. With \texttt{bge-base-en-v1.5}, selected on train, dense retrieval alone
+        beats BM25, and the tuned hybrid reaches nDCG@10 0.749 and Recall@10 0.885 on test.
   \item Pseudo-relevance feedback trades early precision for recall and should stay optional.
 \end{itemize}
 
-\textbf{Limitations and future work.} The dense model was not trained on biomedical text; a domain model such as
-SPECTER or a model fine-tuned on SciFact's train claims would likely close much of the gap with BM25. A cross-encoder
+\textbf{Limitations and future work.} None of the compared encoders was trained specifically on biomedical text;
+a domain model or one fine-tuned on SciFact's train claims may improve further. Our complementarity and PRF
+analyses were run with MiniLM and should be repeated with the final model. A cross-encoder
 re-ranker over the fused top-50 could convert the extra recall into higher precision. The ``most relevant sentence''
 is selected by term overlap and is not a support/refute classifier; adding a verification model in the style of
 SciFact's rationale selection would turn PaperLens from a retrieval tool into a claim-checking assistant. Finally,
@@ -477,10 +552,20 @@ David Wadden, Shanchuan Lin, Kyle Lo, Lucy~Lu Wang, Madeleine van~Zuylen, Arman 
 \newblock Fact or Fiction: Verifying Scientific Claims.
 \newblock In \emph{Proceedings of EMNLP 2020}. 7534--7550.
 
+\bibitem{wang2022e5}
+Liang Wang, Nan Yang, Xiaolong Huang, Binxing Jiao, Linjun Yang, Daxin Jiang, Rangan Majumder, and Furu Wei. 2022.
+\newblock Text Embeddings by Weakly-Supervised Contrastive Pre-training.
+\newblock \emph{arXiv preprint arXiv:2212.03533}.
+
 \bibitem{wang2020minilm}
 Wenhui Wang, Furu Wei, Li Dong, Hangbo Bao, Nan Yang, and Ming Zhou. 2020.
 \newblock MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers.
 \newblock In \emph{Advances in NeurIPS 2020}.
+
+\bibitem{xiao2023cpack}
+Shitao Xiao, Zheng Liu, Peitian Zhang, and Niklas Muennighoff. 2023.
+\newblock C-Pack: Packaged Resources To Advance General Chinese Embedding.
+\newblock \emph{arXiv preprint arXiv:2309.07597}.
 
 \end{thebibliography}
 
