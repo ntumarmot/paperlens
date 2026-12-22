@@ -11,6 +11,10 @@ from paperlens.hybrid import reciprocal_rank_fusion
 from paperlens.models import DatasetBundle, RetrievalMethod, SearchResponse
 from paperlens.query_expansion import expand_query
 
+# RRF defaults; see scripts/tune_rrf.py and results/rrf_tuning.json.
+DEFAULT_RRF_K = 1  # tuned on SciFact train qrels (nDCG@10)
+DEFAULT_RRF_WEIGHTS: tuple[float, float] = (1.0, 1.0)  # (BM25, Dense)
+
 
 class PaperLensService:
     def __init__(
@@ -20,12 +24,16 @@ class PaperLensService:
         cache_dir: str | Path,
         dense_model: str = DEFAULT_MODEL,
         dense_retriever: DenseRetriever | None = None,
+        rrf_k: int = DEFAULT_RRF_K,
+        rrf_weights: tuple[float, float] = DEFAULT_RRF_WEIGHTS,
     ):
         self.dataset = dataset
         self.bm25 = BM25Retriever(dataset.documents)
         self._cache_dir = Path(cache_dir)
         self._dense_model = dense_model
         self._dense = dense_retriever
+        self.rrf_k = rrf_k
+        self.rrf_weights = rrf_weights
 
     @property
     def dense(self) -> DenseRetriever:
@@ -73,7 +81,10 @@ class PaperLensService:
             lexical_hits = self.bm25.search(retrieval_query, top_k=pool_size)
             semantic_hits = self.dense.search(retrieval_query, top_k=pool_size)
             hits = reciprocal_rank_fusion(
-                [lexical_hits, semantic_hits], top_k=top_k, k=60, weights=[1.0, 1.0]
+                [lexical_hits, semantic_hits],
+                top_k=top_k,
+                k=self.rrf_k,
+                weights=list(self.rrf_weights),
             )
             lexical_by_id = {hit.document.doc_id: hit for hit in lexical_hits}
             for hit in hits:

@@ -92,7 +92,7 @@ uv run streamlit run app.py
 
 ## 實測 baseline
 
-以下數字是本機在 2026-11-15 實際跑出的結果，不是 proposal 中的預估值：
+以下數字是本機實際跑出的結果，不是 proposal 中的預估值：
 
 - Dataset：BEIR SciFact test qrels
 - Corpus：5,183 documents
@@ -100,19 +100,30 @@ uv run streamlit run app.py
 - Dense model：`sentence-transformers/multi-qa-MiniLM-L6-cos-v1`
 - Evaluation depth：10
 - Query expansion：關閉
-- RRF：`k = 60`，BM25 與 Dense 等權重
 
 | 方法 | MAP@10 | MRR@10 | Recall@10 | P@10 | nDCG@10 |
 |---|---:|---:|---:|---:|---:|
 | BM25 | 0.6024 | 0.6113 | 0.7712 | 0.0850 | 0.6468 |
 | Dense | 0.5025 | 0.5166 | 0.6584 | 0.0753 | 0.5446 |
-| Hybrid | 0.5902 | 0.6027 | **0.7834** | **0.0877** | 0.6405 |
+| Hybrid（RRF `k = 60`，原論文預設） | 0.5902 | 0.6027 | 0.7834 | 0.0877 | 0.6405 |
+| Hybrid（RRF `k = 1`，調參後，**目前預設**） | **0.6027** | **0.6122** | **0.7969** | **0.0890** | **0.6532** |
 
-完整機器可讀結果在 [`results/scifact_test_baseline.json`](results/scifact_test_baseline.json)。
+用原論文預設 `k = 60` 時，Hybrid 的 Recall@10 最高，但 MAP@10 與 nDCG@10 不如 BM25。
+原因是 Dense 明顯比 BM25 弱，`k` 太大時，兩邊都排在中段的文件會擠掉只被其中一邊排在前面的正確答案。
 
-這組結果顯示 Hybrid 的 Recall@10 最高，但 MAP@10 與 nDCG@10 尚未全面超過 BM25。
-這是可以在報告中分析的實驗結果，而不是應隱藏的失敗：下一步可在 validation split 調整
-RRF 權重、比較不同 dense model，再一次性跑 test。
+### RRF 調參
+
+BEIR SciFact 沒有 validation split，所以用 **train qrels（809 個 claims）** 調參，test 只在最後跑一次。
+搜尋範圍與報告相同：`k ∈ {1, 5, 10, 30, 60}`、Dense 權重 `w ∈ {0.25, 0.5, 0.75, 1.0}`（BM25 權重固定為 1），
+以 train nDCG@10 選出 `k = 1, w = 1`（train nDCG@10 0.681，BM25 為 0.639）。
+
+```bash
+uv run python scripts/tune_rrf.py
+```
+
+完整 grid 與 test 結果在 [`results/rrf_tuning.json`](results/rrf_tuning.json)；
+`k = 60` 的舊結果仍保留在 [`results/scifact_test_baseline.json`](results/scifact_test_baseline.json)。
+預設值定義在 `src/paperlens/service.py` 的 `DEFAULT_RRF_K` 與 `DEFAULT_RRF_WEIGHTS`。
 
 ## 重現評估
 
@@ -147,6 +158,7 @@ paperlens/
 ├── scripts/
 │   ├── download_scifact.py      # 下載並安全解壓縮 SciFact
 │   ├── build_indexes.py         # 建立 dense embeddings
+│   ├── tune_rrf.py              # 在 train 上調 RRF 參數
 │   └── prepare_demo.py          # demo 快速準備
 ├── src/paperlens/
 │   ├── bm25.py                  # BM25 與詞項貢獻
@@ -163,7 +175,7 @@ paperlens/
 - SciFact 的內容與 query 都是英文，目前 tokenizer 主要針對英文設計。
 - 「最可能相關的句子」用 query-term overlap 選取，不是支持／反駁分類器。
 - OpenAlex 的 title matching 仍可能找不到資料；找不到比錯配更安全。
-- 目前 baseline 只記錄單一 dense model；正式實驗應在 validation split 比較後再凍結設定。
+- 目前只比較過單一 dense model；換更強的模型（例如 `BAAI/bge-small-en-v1.5`）可能進一步提升 Hybrid。
 - Streamlit 適合課堂 MVP 與單機 demo，不是高併發服務架構。
 
 ## 組員
