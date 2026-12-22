@@ -74,3 +74,55 @@ def test_service_uses_configured_rrf_parameters(tmp_path):
         hit.document.doc_id for hit in bm25.hits
     ]
     assert hybrid.hits[0].score == 1.0 / (1 + 1)
+
+
+class LowScoreDenseRetriever(FakeDenseRetriever):
+    def search(self, query, *, top_k=10):
+        hits = super().search(query, top_k=top_k)
+        for hit in hits:
+            hit.score = 0.4 / hit.rank
+        return hits
+
+
+def _relevance_service(tmp_path, dense, **kwargs):
+    documents = [
+        Document("d1", "Aspirin", "platelet aggregation"),
+        Document("d2", "Plant", "photosynthesis"),
+    ]
+    dataset = DatasetBundle(
+        name="test",
+        root=Path(tmp_path),
+        documents=documents,
+        queries=[Query("q1", "aspirin")],
+        qrels={"q1": {"d1": 1}},
+    )
+    return PaperLensService(
+        dataset, cache_dir=tmp_path, dense_retriever=dense(documents), **kwargs
+    )
+
+
+def test_relevance_check_flags_low_similarity(tmp_path):
+    service = _relevance_service(tmp_path, LowScoreDenseRetriever, relevance_threshold=0.6)
+    for method in ("bm25", "dense", "hybrid"):
+        response = service.search("aspirin", method=method, top_k=2)
+        assert response.top_dense_score == 0.4
+        assert response.relevance_threshold == 0.6
+        assert response.low_confidence
+
+
+def test_relevance_threshold_can_be_overridden_or_disabled(tmp_path):
+    service = _relevance_service(tmp_path, LowScoreDenseRetriever, relevance_threshold=0.6)
+    relaxed = service.search("aspirin", top_k=2, relevance_threshold=0.3)
+    assert relaxed.relevance_threshold == 0.3
+    assert not relaxed.low_confidence
+
+    disabled = service.search("aspirin", top_k=2, check_relevance=False)
+    assert disabled.top_dense_score is None
+    assert not disabled.low_confidence
+
+
+def test_relevance_check_passes_for_close_match(tmp_path):
+    service = _relevance_service(tmp_path, FakeDenseRetriever, relevance_threshold=0.6)
+    response = service.search("aspirin", top_k=2)
+    assert response.top_dense_score == 1.0
+    assert not response.low_confidence

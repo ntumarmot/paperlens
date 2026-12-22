@@ -158,3 +158,22 @@ def evidence_box(sentence: str) -> str:
     )
     body = safe(sentence) if sentence else f"<em>{NO_OVERLAP_NOTE}</em>"
     return f'<div class="pl-evidence">{heading}<br>{body}</div>'
+
+
+FALLBACK_RELEVANCE_THRESHOLD = 0.60
+
+
+def relevance_message(
+    top_score: float | None, threshold: float | None
+) -> tuple[str, str] | None:
+    """Return (level, text) describing whether the corpus seems to cover the query."""
+
+    if top_score is None or threshold is None:
+        return None
+    if top_score < threshold:
+        return (
+            "warning",
+            "資料庫裡可能沒有和這句話相關的論文：最相近的一篇語意相似度只有 "
+            f"{top_score:.2f}，低於門檻 {threshold:.2f}。以下結果僅供參考。",
+        )
+    return ("caption", f"最高語意相似度 {top_score:.2f}（門檻 {threshold:.2f}）。")

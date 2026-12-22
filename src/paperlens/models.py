@@ -49,6 +49,18 @@ class SearchResponse:
     latency_ms: float
     expanded_query: str | None = None
     notices: list[str] = field(default_factory=list)
+    # Highest dense cosine similarity between the original query and any
+    # document; None when the relevance check is off or the model is missing.
+    top_dense_score: float | None = None
+    relevance_threshold: float | None = None
+
+    @property
+    def low_confidence(self) -> bool:
+        """True when even the closest document is semantically far from the query."""
+
+        if self.top_dense_score is None or self.relevance_threshold is None:
+            return False
+        return self.top_dense_score < self.relevance_threshold
 
 
 @dataclass(slots=True)

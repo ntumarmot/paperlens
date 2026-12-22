@@ -18,6 +18,7 @@ BM25、Sentence Transformers 與 Reciprocal Rank Fusion（RRF）找出可能相�
 - Pseudo-relevance feedback：從 BM25 前幾名加入少量擴展詞。
 - Streamlit 操作介面、範例查詢、結果說明與方法切換。
 - SciFact qrels 評估：MAP@k、MRR@k、Recall@k、P@k、nDCG@k。
+- 「可能沒有相關論文」提示：第一名的語意相似度低於門檻時提醒使用者，門檻可在介面自訂。
 - OpenAlex metadata 本機快取；沒有網路或 API key 時核心搜尋仍能運作。
 - 內建 12 篇合成 demo 資料，讓新環境可以先驗證流程。
 - 下載正式 BEIR SciFact 資料與預先建立索引的腳本。

@@ -19,3 +19,13 @@ def test_evidence_box_labels_source_and_handles_missing_sentence():
     assert "依查詢詞重疊選出" in html
     assert "&lt;b&gt;" in html
     assert NO_OVERLAP_NOTE in evidence_box("")
+
+
+def test_relevance_message_levels():
+    from paperlens.ui import relevance_message
+
+    level, text = relevance_message(0.51, 0.60)
+    assert level == "warning" and "0.51" in text and "0.60" in text
+    assert relevance_message(0.75, 0.60)[0] == "caption"
+    assert relevance_message(None, 0.60) is None
+    assert relevance_message(0.75, None) is None

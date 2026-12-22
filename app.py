@@ -17,10 +17,12 @@ from paperlens.openalex import OpenAlexClient, OpenAlexError
 from paperlens.service import PaperLensService
 from paperlens.ui import (
     APP_CSS,
+    FALLBACK_RELEVANCE_THRESHOLD,
     METHOD_EXPLANATIONS,
     METHOD_LABELS,
     badges,
     evidence_box,
+    relevance_message,
     result_header,
 )
 
@@ -63,6 +65,14 @@ def render_search_response(response: SearchResponse, openalex: OpenAlexClient) -
     left.metric("結果數", len(response.hits))
     middle.metric("檢索時間", f"{response.latency_ms:.0f} ms")
     right.metric("方法", response.method.upper())
+
+    message = relevance_message(response.top_dense_score, response.relevance_threshold)
+    if message:
+        level, text = message
+        if level == "warning":
+            st.warning(text)
+        else:
+            st.caption(text)
 
     if response.expanded_query:
         st.info(f"擴展後查詢：{response.expanded_query}")
@@ -285,6 +295,25 @@ with search_tab:
             top_k = st.number_input("結果數", min_value=3, max_value=20, value=8, step=1)
         with option_right:
             use_expansion = st.checkbox("查詢擴展", help="從 BM25 前三名加入少量高頻詞。")
+        default_threshold = service.relevance_threshold or FALLBACK_RELEVANCE_THRESHOLD
+        with st.expander("進階：「可能沒有相關論文」提示"):
+            check_relevance = st.checkbox(
+                "第一名的語意相似度太低時提示我",
+                value=True,
+                help="結果仍會照常顯示，只是在上方加上提示。",
+            )
+            relevance_threshold = st.slider(
+                "相似度門檻",
+                min_value=0.30,
+                max_value=0.90,
+                value=float(default_threshold),
+                step=0.01,
+                help=(
+                    f"預設 {default_threshold:.2f}，是在 SciFact 練習卷上選的："
+                    "正常的生醫問題約 3% 會被誤判，和生醫無關的問題幾乎都會被抓到。"
+                    "調高會更嚴格（更常提示），調低會更寬鬆。"
+                ),
+            )
         submitted = st.form_submit_button("搜尋相關論文", type="primary", width="stretch")
 
     if submitted:
@@ -299,6 +328,8 @@ with search_tab:
                         method=method,
                         top_k=int(top_k),
                         use_expansion=use_expansion,
+                        check_relevance=check_relevance,
+                        relevance_threshold=relevance_threshold,
                     )
                 st.session_state["search_response"] = response
             except DenseModelError as exc:
