@@ -29,3 +29,29 @@ def test_relevance_message_levels():
     assert relevance_message(0.75, 0.60)[0] == "caption"
     assert relevance_message(None, 0.60) is None
     assert relevance_message(0.75, None) is None
+
+
+def test_order_metrics_groups_families_then_depth():
+    from paperlens.ui import order_metrics
+
+    metrics = {
+        "queries": 300.0,
+        "Recall@5": 0.7,
+        "P@5": 0.15,
+        "nDCG@5": 0.62,
+        "Recall@10": 0.77,
+        "P@10": 0.085,
+        "nDCG@10": 0.65,
+        "MAP@10": 0.6,
+        "MRR@10": 0.61,
+    }
+    assert [name for name, _ in order_metrics(metrics)] == [
+        "nDCG@5",
+        "nDCG@10",
+        "Recall@5",
+        "Recall@10",
+        "P@5",
+        "P@10",
+        "MAP@10",
+        "MRR@10",
+    ]

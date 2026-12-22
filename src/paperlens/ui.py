@@ -177,3 +177,25 @@ def relevance_message(
             f"{top_score:.2f}，低於門檻 {threshold:.2f}。以下結果僅供參考。",
         )
     return ("caption", f"最高語意相似度 {top_score:.2f}（門檻 {threshold:.2f}）。")
+
+
+# Metric families in display order; metrics of the same family sit together.
+METRIC_FAMILIES = ("nDCG", "Recall", "P", "MAP", "MRR")
+
+
+def metric_family(name: str) -> str:
+    return name.split("@", 1)[0]
+
+
+def order_metrics(metrics: dict[str, float]) -> list[tuple[str, float]]:
+    """Group metrics by family (nDCG, Recall, P, MAP, MRR), then by depth k."""
+
+    def key(item: tuple[str, float]) -> tuple[int, int]:
+        name = item[0]
+        family = metric_family(name)
+        rank = METRIC_FAMILIES.index(family) if family in METRIC_FAMILIES else len(METRIC_FAMILIES)
+        depth = name.split("@", 1)[1] if "@" in name else ""
+        return rank, int(depth) if depth.isdigit() else 0
+
+    return sorted(((n, v) for n, v in metrics.items() if n != "queries"), key=key)
+

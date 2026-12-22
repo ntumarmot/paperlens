@@ -22,6 +22,8 @@ from paperlens.ui import (
     METHOD_LABELS,
     badges,
     evidence_box,
+    metric_family,
+    order_metrics,
     relevance_message,
     result_header,
 )
@@ -180,9 +182,8 @@ def render_evaluation(service: PaperLensService) -> None:
     if result:
         frame = pd.DataFrame(
             [
-                {"指標": name, "數值": value}
-                for name, value in result.metrics.items()
-                if name != "queries"
+                {"類別": metric_family(name), "指標": name, "數值": value}
+                for name, value in order_metrics(result.metrics)
             ]
         )
         count = int(result.metrics.get("queries", 0))
@@ -192,8 +193,9 @@ def render_evaluation(service: PaperLensService) -> None:
             x="指標",
             y="數值",
             text_auto=".3f",
-            color="指標",
-            color_discrete_sequence=["#1E3A5F", "#B45309", "#64748B", "#0F766E"],
+            color="類別",
+            color_discrete_sequence=["#1E3A5F", "#B45309", "#64748B", "#0F766E", "#334155"],
+            category_orders={"指標": list(frame["指標"])},
         )
         chart.update_layout(showlegend=False, yaxis_range=[0, 1], height=390)
         st.plotly_chart(chart, width="stretch")
