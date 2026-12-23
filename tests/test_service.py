@@ -69,8 +69,9 @@ def test_service_uses_configured_rrf_parameters(tmp_path):
     )
     hybrid = service.search("aspirin", method="hybrid", top_k=3)
     bm25 = service.search("aspirin", method="bm25", top_k=3)
-    # A zero dense weight must reproduce the BM25 order exactly.
-    assert [hit.document.doc_id for hit in hybrid.hits] == [
+    # A zero dense weight must reproduce the BM25 order exactly; documents
+    # only the dense ranker returned come after them with a score of 0.
+    assert [hit.document.doc_id for hit in hybrid.hits][: len(bm25.hits)] == [
         hit.document.doc_id for hit in bm25.hits
     ]
     assert hybrid.hits[0].score == 1.0 / (1 + 1)
@@ -126,3 +127,12 @@ def test_relevance_check_passes_for_close_match(tmp_path):
     response = service.search("aspirin", top_k=2)
     assert response.top_dense_score == 1.0
     assert not response.low_confidence
+
+
+def test_hybrid_records_why_bm25_missed_a_document(tmp_path):
+    service = _relevance_service(tmp_path, FakeDenseRetriever)
+    hits = {hit.document.doc_id: hit for hit in service.search("aspirin", top_k=2).hits}
+    # d2 ("Plant / photosynthesis") shares no term with the query.
+    assert hits["d2"].component_scores["bm25_outside"] == 0.0
+    assert hits["d2"].component_scores["pool_size"] == 2.0
+    assert "bm25_outside" not in hits["d1"].component_scores

@@ -9,10 +9,24 @@ def test_bm25_ranks_exact_match_first():
     ]
     hits = BM25Retriever(documents).search("aspirin platelet", top_k=2)
     assert hits[0].document.doc_id == "d1"
-    assert hits[0].score > hits[1].score
+    # d2 shares no query term, so it is not ranked at all.
+    assert len(hits) == 1
     assert set(hits[0].matched_terms) == {"aspirin", "platelet"}
 
 
 def test_bm25_empty_query_returns_no_hits():
     documents = [Document("d1", "Title", "Text")]
     assert BM25Retriever(documents).search("   ") == []
+
+
+def test_bm25_does_not_rank_documents_without_query_terms():
+    from paperlens.bm25 import BM25Retriever
+    from paperlens.models import Document
+
+    documents = [
+        Document("d1", "Aspirin", "platelet aggregation"),
+        Document("d2", "Plants", "photosynthesis in leaves"),
+        Document("d3", "Sleep", "reaction time"),
+    ]
+    hits = BM25Retriever(documents).search("aspirin", top_k=3)
+    assert [hit.document.doc_id for hit in hits] == ["d1"]

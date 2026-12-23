@@ -114,6 +114,13 @@ class PaperLensService:
                 lexical = lexical_by_id.get(hit.document.doc_id)
                 if lexical:
                     hit.matched_terms = lexical.matched_terms
+                else:
+                    # Lets the UI tell "no query term matched" apart from
+                    # "matched, but ranked below the candidate pool".
+                    hit.component_scores["bm25_outside"] = self.bm25.score_document(
+                        retrieval_query, hit.document.doc_id
+                    )
+                hit.component_scores["pool_size"] = float(pool_size)
                 hit.best_sentence = (lexical or hit).best_sentence
         else:
             raise ValueError(f"未知檢索方法：{method}")

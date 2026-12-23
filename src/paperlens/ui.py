@@ -88,6 +88,7 @@ p, li, label, [data-testid="stCaptionContainer"] { line-height: 1.55; }
   text-transform: uppercase;
 }
 .pl-score { color: var(--pl-primary); font-variant-numeric: tabular-nums; font-weight: 800; }
+.pl-score-parts { color: #475569; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .pl-step {
   background: var(--pl-card);
   border: 1px solid var(--pl-border);
@@ -135,11 +136,33 @@ def safe(value: object) -> str:
     return html.escape(str(value), quote=True)
 
 
+PRIMARY_SCORE_LABELS = {"hybrid": "RRF 分數", "bm25": "BM25 分數", "dense": "Dense 相似度"}
+
+
+def _component(hit: SearchHit, name: str, label: str) -> str:
+    score = hit.component_scores.get(name)
+    rank = hit.component_scores.get(f"{name}_rank")
+    if score is None:
+        pool_size = hit.component_scores.get("pool_size")
+        if name == "bm25" and hit.component_scores.get("bm25_outside") == 0:
+            return f"{label} —（沒有對上任何查詢詞）"
+        if pool_size is not None:
+            return f"{label} —（排在第 {int(pool_size)} 名之後）"
+        return f"{label} —（未進候選名單）"
+    rank_text = f"（第 {int(rank)} 名）" if rank is not None else ""
+    return f"{label} {score:.2f}{rank_text}"
+
+
 def result_header(hit: SearchHit) -> str:
-    return (
+    label = PRIMARY_SCORE_LABELS.get(hit.method, "分數")
+    html = (
         f'<span class="pl-rank">Rank {hit.rank}</span>'
-        f' &nbsp; <span class="pl-score">Score {hit.score:.4f}</span>'
+        f' &nbsp; <span class="pl-score">{label} {hit.score:.4f}</span>'
     )
+    if hit.method == "hybrid":
+        parts = [_component(hit, "bm25", "BM25"), _component(hit, "dense", "Dense")]
+        html += f' &nbsp; <span class="pl-score-parts">{" · ".join(parts)}</span>'
+    return html
 
 
 def badges(values: list[str], *, accent: bool = False) -> str:

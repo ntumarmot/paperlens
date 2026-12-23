@@ -55,3 +55,63 @@ def test_order_metrics_groups_families_then_depth():
         "MAP@10",
         "MRR@10",
     ]
+
+
+def test_result_header_labels_scores_by_method():
+    from paperlens.models import Document, SearchHit
+    from paperlens.ui import result_header
+
+    document = Document("d1", "Golli", "abstract")
+    hybrid = SearchHit(
+        document=document,
+        score=1.5588,
+        rank=1,
+        method="hybrid",
+        component_scores={"bm25": 16.07, "bm25_rank": 16.0, "dense": 0.7705, "dense_rank": 1.0},
+    )
+    html = result_header(hybrid)
+    assert "RRF 分數 1.5588" in html
+    assert "BM25 16.07（第 16 名）" in html
+    assert "Dense 0.77（第 1 名）" in html
+
+    dense_only = SearchHit(
+        document=document,
+        score=1.5,
+        rank=2,
+        method="hybrid",
+        component_scores={"dense": 0.7, "dense_rank": 1.0},
+    )
+    assert "BM25 —（未進候選名單）" in result_header(dense_only)
+
+    no_match = SearchHit(
+        document=document,
+        score=1.5,
+        rank=2,
+        method="hybrid",
+        component_scores={"dense": 0.7, "dense_rank": 1.0, "bm25_outside": 0.0, "pool_size": 50.0},
+    )
+    assert "BM25 —（沒有對上任何查詢詞）" in result_header(no_match)
+
+    below_pool = SearchHit(
+        document=document,
+        score=1.5,
+        rank=2,
+        method="hybrid",
+        component_scores={"dense": 0.7, "dense_rank": 1.0, "bm25_outside": 3.2, "pool_size": 80.0},
+    )
+    assert "BM25 —（排在第 80 名之後）" in result_header(below_pool)
+
+    bm25_only = SearchHit(
+        document=document,
+        score=0.5,
+        rank=3,
+        method="hybrid",
+        component_scores={"bm25": 12.0, "bm25_rank": 1.0, "pool_size": 50.0},
+    )
+    assert "Dense —（排在第 50 名之後）" in result_header(bm25_only)
+
+    bm25 = SearchHit(document=document, score=19.0, rank=1, method="bm25")
+    assert "BM25 分數 19.0000" in result_header(bm25)
+    assert "pl-score-parts" not in result_header(bm25)
+    dense = SearchHit(document=document, score=0.77, rank=1, method="dense")
+    assert "Dense 相似度 0.7700" in result_header(dense)

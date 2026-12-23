@@ -24,6 +24,7 @@ class BM25Retriever:
         self.b = b
         self.doc_tokens = [tokenize(document.searchable_text) for document in self.documents]
         self.term_frequencies = [Counter(tokens) for tokens in self.doc_tokens]
+        self.index_by_id = {document.doc_id: i for i, document in enumerate(self.documents)}
         self.doc_lengths = np.asarray([len(tokens) for tokens in self.doc_tokens], dtype=np.float64)
         self.average_doc_length = float(self.doc_lengths.mean()) or 1.0
 
@@ -44,6 +45,14 @@ class BM25Retriever:
         denominator = frequency + self.k1 * (1.0 - self.b + self.b * length_ratio)
         return self.idf.get(term, 0.0) * (frequency * (self.k1 + 1.0)) / denominator
 
+    def score_document(self, query: str, doc_id: str) -> float:
+        """BM25 score of a single document, e.g. one outside the candidate pool."""
+
+        doc_index = self.index_by_id.get(doc_id)
+        if doc_index is None:
+            return 0.0
+        return sum(self._term_contribution(term, doc_index) for term in set(tokenize(query)))
+
     def score(self, query: str) -> np.ndarray:
         query_terms = set(tokenize(query))
         scores = np.zeros(len(self.documents), dtype=np.float64)
@@ -58,7 +67,9 @@ class BM25Retriever:
             return []
         scores = self.score(query)
         limit = min(max(top_k, 1), len(self.documents))
-        indices = np.argsort(-scores, kind="stable")[:limit]
+        # Documents without any query term score 0; their relative order would be
+        # arbitrary, so they are not returned (and cannot earn RRF votes).
+        indices = [i for i in np.argsort(-scores, kind="stable")[:limit] if scores[i] > 0]
         query_terms = set(tokenize(query))
         hits: list[SearchHit] = []
         for rank, doc_index in enumerate(indices, start=1):
