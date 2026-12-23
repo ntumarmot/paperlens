@@ -37,3 +37,19 @@ def test_duplicate_document_id_is_rejected(tmp_path):
     _write_dataset(tmp_path, duplicate=True)
     with pytest.raises(DatasetError, match="重複"):
         load_beir_dataset(tmp_path)
+
+
+def test_discover_datasets_prefers_scifact_and_falls_back_to_demo(tmp_path):
+    from paperlens.data_loader import discover_datasets
+
+    def make(name):
+        folder = tmp_path / "data" / name
+        folder.mkdir(parents=True)
+        (folder / "corpus.jsonl").write_text("", encoding="utf-8")
+        (folder / "queries.jsonl").write_text("", encoding="utf-8")
+
+    make("demo")
+    assert list(discover_datasets(tmp_path)) == ["內建 Demo（小型資料）"]
+    make("scifact")
+    assert list(discover_datasets(tmp_path)) == ["SciFact（正式資料）", "內建 Demo（小型資料）"]
+

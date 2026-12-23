@@ -76,7 +76,7 @@ uv run streamlit run app.py
 
 第一個指令會下載約 2.7 MiB 的 BEIR SciFact 壓縮檔；第二個指令會下載
 `BAAI/bge-base-en-v1.5`（約 440 MB）並建立 5,183 篇論文的 embeddings。
-完成後，在左側「資料集」切換成「SciFact（正式資料）」即可。
+完成後重新整理網頁，系統會自動改用 SciFact；沒有下載 SciFact 時，才會使用內建的 12 篇 Demo 資料。
 
 若展示電腦可能沒有網路，請在有網路時先執行上述三個步驟。正式資料、模型索引與虛擬環境
 不會提交到 Git，因為它們都能由腳本重建。

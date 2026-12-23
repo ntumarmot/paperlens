@@ -10,6 +10,10 @@ def test_app_loads_and_runs_bm25_search():
     assert not app.exception
     assert [tab.label for tab in app.tabs] == ["搜尋", "評估", "系統說明"]
 
+    # SciFact is the default when downloaded; this test always uses the demo data.
+    app.sidebar.selectbox[0].select("內建 Demo（小型資料）")
+    app.run()
+
     example = next(item for item in app.selectbox if item.label == "範例查詢")
     example.select("Aspirin inhibits platelet aggregation")
     app.run()

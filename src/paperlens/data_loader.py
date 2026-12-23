@@ -119,10 +119,16 @@ def load_beir_dataset(
 
 
 def discover_datasets(project_root: str | Path) -> dict[str, Path]:
+    """Datasets present on disk, in menu order; the first one is the default.
+
+    SciFact comes first so it is the default once downloaded; a fresh clone
+    without it falls back to the committed demo data.
+    """
+
     project = Path(project_root).resolve()
     candidates = {
-        "內建 Demo（小型資料）": project / "data" / "demo",
         "SciFact（正式資料）": project / "data" / "scifact",
+        "內建 Demo（小型資料）": project / "data" / "demo",
     }
     return {
         label: path
