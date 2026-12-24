@@ -12,3 +12,8 @@ htmlcov/
 data/scifact/
 data/cache/
 data/openalex_cache.json
+data/scidocs/
+data/litsearch/
+data/*.partial/
+results/runs/
+logs/*.out

@@ -1,0 +1,21 @@
+Reading ['query', 'corpusids', 'specificity', 'quality', 'query_set'] from princeton-nlp/LitSearch@9573fb28/query/full-00000-of-00001.parquet
+Reading ['corpusid', 'title', 'abstract'] from princeton-nlp/LitSearch@9573fb28/corpus_clean/full-00000-of-00006.parquet
+Reading ['corpusid', 'title', 'abstract'] from princeton-nlp/LitSearch@9573fb28/corpus_clean/full-00001-of-00006.parquet
+Reading ['corpusid', 'title', 'abstract'] from princeton-nlp/LitSearch@9573fb28/corpus_clean/full-00002-of-00006.parquet
+Reading ['corpusid', 'title', 'abstract'] from princeton-nlp/LitSearch@9573fb28/corpus_clean/full-00003-of-00006.parquet
+Reading ['corpusid', 'title', 'abstract'] from princeton-nlp/LitSearch@9573fb28/corpus_clean/full-00004-of-00006.parquet
+Reading ['corpusid', 'title', 'abstract'] from princeton-nlp/LitSearch@9573fb28/corpus_clean/full-00005-of-00006.parquet
+{
+  "documents": 64183,
+  "queries": 597,
+  "qrels": {
+    "test": {
+      "pairs": 639,
+      "queries": 597,
+      "score_distribution": {
+        "1": 639
+      }
+    }
+  }
+}
+litsearch is ready: /Users/laurence/Desktop/NTU/IRTM/paperlens/data/litsearch

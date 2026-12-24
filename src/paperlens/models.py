@@ -20,7 +20,13 @@ class Document:
 
     @property
     def searchable_text(self) -> str:
+        if not self.title:
+            return self.abstract
         return f"{self.title}. {self.abstract}".strip()
+
+    @property
+    def display_title(self) -> str:
+        return self.title or "Untitled document"
 
 
 @dataclass(frozen=True, slots=True)

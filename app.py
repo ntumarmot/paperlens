@@ -92,7 +92,7 @@ def render_search_response(response: SearchResponse, openalex: OpenAlexClient) -
             rank_col, id_col = st.columns([3, 1])
             rank_col.markdown(result_header(hit), unsafe_allow_html=True)
             id_col.caption(f"Document ID: {hit.document.doc_id}")
-            st.markdown(f"### {hit.document.title}")
+            st.markdown(f"### {hit.document.display_title}")
 
             metadata_badges = []
             if hit.document.metadata.get("year"):

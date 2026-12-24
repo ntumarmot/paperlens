@@ -139,6 +139,8 @@ class OpenAlexClient:
             doi_value = doi.removeprefix("https://doi.org/").removeprefix("http://doi.org/")
             work = self._request(f"/works/https://doi.org/{doi_value}")
             match = self._parse_work(work, match_score=1.0)
+        elif not document.title:
+            raise OpenAlexError("這篇文件沒有標題，無法用標題查詢 OpenAlex")
         else:
             payload = self._request("/works", params={"search": document.title, "per-page": 5})
             results = payload.get("results") if isinstance(payload.get("results"), list) else []

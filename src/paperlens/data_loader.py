@@ -77,7 +77,8 @@ def load_beir_dataset(
         documents.append(
             Document(
                 doc_id=doc_id,
-                title=str(row.get("title", "")).strip() or "Untitled document",
+                # Kept empty when missing: a placeholder would become searchable text.
+                title=str(row.get("title", "")).strip(),
                 abstract=str(row.get("text", "")).strip(),
                 metadata=row.get("metadata") if isinstance(row.get("metadata"), dict) else {},
             )

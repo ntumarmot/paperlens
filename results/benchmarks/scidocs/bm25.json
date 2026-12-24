@@ -1,0 +1,56 @@
+{
+  "config": {
+    "bm25": {
+      "b": 0.75,
+      "k1": 1.5,
+      "tokenizer": "paperlens.text.tokenize"
+    },
+    "bm25_index_seconds": 1.15,
+    "cutoff": 10,
+    "dataset": "scidocs",
+    "depth": 100,
+    "document_text": "title + '. ' + abstract (paperlens.models.Document.searchable_text)",
+    "documents": 25657,
+    "exclude_self_matches": true,
+    "git_commit": "0c9914bcf3f1d787c166bedd466f7a62119a3616",
+    "platform": "macOS-15.3.1-arm64-arm-64bit / arm",
+    "prf": "BM25 top-3 docs, +3 terms (paperlens.query_expansion)",
+    "queries": 1000,
+    "split": "test",
+    "timestamp": "2026-12-24T17:56:43+00:00"
+  },
+  "results": {
+    "bm25": {
+      "metrics": {
+        "MAP@10": 0.08592738756613755,
+        "MRR@10": 0.26783650793650793,
+        "P@10": 0.0765,
+        "Recall@10": 0.15538333333333332,
+        "Recall@100": 0.3374666666666667,
+        "Recall@20": 0.2034166666666667,
+        "Recall@5": 0.10726666666666668,
+        "Recall@50": 0.2775500000000001,
+        "nDCG@10": 0.14925654145079387,
+        "queries": 1000.0
+      },
+      "ms_per_query": 2.46,
+      "search_seconds": 2.46
+    },
+    "bm25_prf": {
+      "metrics": {
+        "MAP@10": 0.08129217592592593,
+        "MRR@10": 0.24029603174603173,
+        "P@10": 0.0741,
+        "Recall@10": 0.15065,
+        "Recall@100": 0.35290000000000005,
+        "Recall@20": 0.2039,
+        "Recall@5": 0.10776666666666666,
+        "Recall@50": 0.28723333333333334,
+        "nDCG@10": 0.14060393206402483,
+        "queries": 1000.0
+      },
+      "ms_per_query": 2.83,
+      "search_seconds": 2.83
+    }
+  }
+}

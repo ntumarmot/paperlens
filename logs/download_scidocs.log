@@ -1,0 +1,18 @@
+Fetching BeIR/scidocs@acebceec/corpus/corpus-00000-of-00001.parquet
+Fetching BeIR/scidocs@acebceec/queries/queries-00000-of-00001.parquet
+Fetching BeIR/scidocs-qrels@735ea104/test.tsv
+{
+  "documents": 25657,
+  "queries": 1000,
+  "qrels": {
+    "test": {
+      "pairs": 29928,
+      "queries": 1000,
+      "score_distribution": {
+        "1": 4928,
+        "0": 25000
+      }
+    }
+  }
+}
+scidocs is ready: /Users/laurence/Desktop/NTU/IRTM/paperlens/data/scidocs
