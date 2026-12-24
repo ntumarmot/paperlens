@@ -34,3 +34,89 @@
 [03:14:28] bm25                                     nDCG@10=0.3681 MAP@10=0.3258 MRR@10=0.3305 R@10=0.4959 R@100=0.7115
 [03:14:28] bm25_prf                                 nDCG@10=0.3529 MAP@10=0.3025 MRR@10=0.3077 R@10=0.5074 R@100=0.7131
 [03:14:32] BAAI/bge-small-en-v1.5@5c38ec7c40 on mps; cache BAAI--bge-small-en-v1.5--5c38ec7c40--fd1cb909bfb4ebba
+[03:15:02]   chunk 1/16: 138 docs/s, ETA <= 7.4 min
+[03:16:01]   chunk 2/16: 69 docs/s, ETA <= 10.3 min
+[03:17:00]   chunk 3/16: 69 docs/s, ETA <= 10.7 min
+[03:17:48]   chunk 4/16: 85 docs/s, ETA <= 9.8 min
+[03:18:08]   chunk 5/16: 201 docs/s, ETA <= 7.9 min
+[03:18:26]   chunk 6/16: 227 docs/s, ETA <= 6.5 min
+[03:18:44]   chunk 7/16: 231 docs/s, ETA <= 5.4 min
+[03:18:58]   chunk 8/16: 289 docs/s, ETA <= 4.4 min
+[03:19:15]   chunk 9/16: 251 docs/s, ETA <= 3.7 min
+[03:19:30]   chunk 10/16: 275 docs/s, ETA <= 3.0 min
+[03:19:43]   chunk 11/16: 314 docs/s, ETA <= 2.4 min
+[03:19:55]   chunk 12/16: 346 docs/s, ETA <= 1.8 min
+[03:20:04]   chunk 13/16: 418 docs/s, ETA <= 1.3 min
+[03:20:12]   chunk 14/16: 543 docs/s, ETA <= 0.8 min
+[03:20:13]   chunk 15/16: 3129 docs/s, ETA <= 0.4 min
+[03:20:13]   chunk 16/16: 9686 docs/s, ETA <= 0.0 min
+[03:20:14] BAAI--bge-small-en-v1.5/dense            nDCG@10=0.4352 MAP@10=0.3884 MRR@10=0.3961 R@10=0.5744 R@100=0.7839
+[03:20:15] BAAI--bge-small-en-v1.5/dense_prf        nDCG@10=0.4302 MAP@10=0.3774 MRR@10=0.3852 R@10=0.5900 R@100=0.7928
+[03:20:15] BAAI--bge-small-en-v1.5/rrf_k60_w1       nDCG@10=0.4586 MAP@10=0.4082 MRR@10=0.4166 R@10=0.6107 R@100=0.8118
+[03:20:15] BAAI--bge-small-en-v1.5/rrf_k1_w3        nDCG@10=0.4526 MAP@10=0.4016 MRR@10=0.4091 R@10=0.6028 R@100=0.8123
+[03:20:15] BAAI--bge-small-en-v1.5/rrf_scifact_train_tuned nDCG@10=0.4722 MAP@10=0.4252 MRR@10=0.4343 R@10=0.6112 R@100=0.8090
+[03:20:15] BAAI--bge-small-en-v1.5/rrf_k60_w1_prf   nDCG@10=0.4440 MAP@10=0.3913 MRR@10=0.3992 R@10=0.6037 R@100=0.8047
+[03:20:15] BAAI--bge-small-en-v1.5/rrf_k1_w3_prf    nDCG@10=0.4454 MAP@10=0.3889 MRR@10=0.3967 R@10=0.6151 R@100=0.8009
+[03:20:15] BAAI--bge-small-en-v1.5/rrf_scifact_train_tuned_prf nDCG@10=0.4601 MAP@10=0.4072 MRR@10=0.4151 R@10=0.6202 R@100=0.8028
+[03:20:15] saved results/benchmarks/litsearch/BAAI--bge-small-en-v1.5.json
+[03:20:15] done; peak RSS 1088.6 MiB
+[03:20:16] == litsearch/test: 64183 documents, 597 judged queries (loaded in 0.2s)
+[03:20:16] bm25                                     nDCG@10=0.3681 MAP@10=0.3258 MRR@10=0.3305 R@10=0.4959 R@100=0.7115
+[03:20:16] bm25_prf                                 nDCG@10=0.3529 MAP@10=0.3025 MRR@10=0.3077 R@10=0.5074 R@100=0.7131
+[03:20:19] intfloat/e5-small-v2@ffb93f3bd4 on mps; cache intfloat--e5-small-v2--ffb93f3bd4--3c86af6715734186
+[03:20:47]   chunk 1/16: 144 docs/s, ETA <= 7.1 min
+[03:21:13]   chunk 2/16: 159 docs/s, ETA <= 6.3 min
+[03:21:37]   chunk 3/16: 172 docs/s, ETA <= 5.6 min
+[03:22:00]   chunk 4/16: 175 docs/s, ETA <= 5.1 min
+[03:22:23]   chunk 5/16: 179 docs/s, ETA <= 4.6 min
+[03:22:44]   chunk 6/16: 198 docs/s, ETA <= 4.0 min
+[03:23:04]   chunk 7/16: 203 docs/s, ETA <= 3.5 min
+[03:23:20]   chunk 8/16: 258 docs/s, ETA <= 3.0 min
+[03:23:36]   chunk 9/16: 249 docs/s, ETA <= 2.6 min
+[03:23:51]   chunk 10/16: 281 docs/s, ETA <= 2.1 min
+[03:24:05]   chunk 11/16: 298 docs/s, ETA <= 1.7 min
+[03:24:17]   chunk 12/16: 329 docs/s, ETA <= 1.3 min
+[03:24:28]   chunk 13/16: 391 docs/s, ETA <= 1.0 min
+[03:24:36]   chunk 14/16: 509 docs/s, ETA <= 0.6 min
+[03:24:36]   chunk 15/16: 4689 docs/s, ETA <= 0.3 min
+[03:24:37]   chunk 16/16: 9071 docs/s, ETA <= 0.0 min
+[03:24:38] intfloat--e5-small-v2/dense              nDCG@10=0.3680 MAP@10=0.3236 MRR@10=0.3299 R@10=0.5026 R@100=0.7194
+[03:24:38] intfloat--e5-small-v2/dense_prf          nDCG@10=0.3561 MAP@10=0.3138 MRR@10=0.3210 R@10=0.4825 R@100=0.7121
+[03:24:38] intfloat--e5-small-v2/rrf_k60_w1         nDCG@10=0.4218 MAP@10=0.3725 MRR@10=0.3802 R@10=0.5708 R@100=0.7855
+[03:24:38] intfloat--e5-small-v2/rrf_k1_w3          nDCG@10=0.4002 MAP@10=0.3454 MRR@10=0.3516 R@10=0.5679 R@100=0.7822
+[03:24:38] intfloat--e5-small-v2/rrf_scifact_train_tuned nDCG@10=0.4150 MAP@10=0.3637 MRR@10=0.3693 R@10=0.5685 R@100=0.7872
+[03:24:38] intfloat--e5-small-v2/rrf_k60_w1_prf     nDCG@10=0.4058 MAP@10=0.3540 MRR@10=0.3622 R@10=0.5615 R@100=0.7737
+[03:24:39] intfloat--e5-small-v2/rrf_k1_w3_prf      nDCG@10=0.3856 MAP@10=0.3334 MRR@10=0.3409 R@10=0.5436 R@100=0.7638
+[03:24:39] intfloat--e5-small-v2/rrf_scifact_train_tuned_prf nDCG@10=0.4007 MAP@10=0.3478 MRR@10=0.3558 R@10=0.5584 R@100=0.7712
+[03:24:39] saved results/benchmarks/litsearch/intfloat--e5-small-v2.json
+[03:24:39] done; peak RSS 1243.7 MiB
+[03:24:39] == litsearch/test: 64183 documents, 597 judged queries (loaded in 0.2s)
+[03:24:40] bm25                                     nDCG@10=0.3681 MAP@10=0.3258 MRR@10=0.3305 R@10=0.4959 R@100=0.7115
+[03:24:40] bm25_prf                                 nDCG@10=0.3529 MAP@10=0.3025 MRR@10=0.3077 R@10=0.5074 R@100=0.7131
+[03:24:42] sentence-transformers/multi-qa-MiniLM-L6-cos-v1@b207367332 on mps; cache sentence-transformers--multi-qa-MiniLM-L6-cos-v1--b207367332--9bdf43628c3e83f4
+[03:24:58]   chunk 1/16: 270 docs/s, ETA <= 3.8 min
+[03:25:11]   chunk 2/16: 303 docs/s, ETA <= 3.3 min
+[03:25:23]   chunk 3/16: 335 docs/s, ETA <= 3.0 min
+[03:25:35]   chunk 4/16: 364 docs/s, ETA <= 2.6 min
+[03:25:45]   chunk 5/16: 380 docs/s, ETA <= 2.3 min
+[03:25:55]   chunk 6/16: 423 docs/s, ETA <= 2.0 min
+[03:26:05]   chunk 7/16: 415 docs/s, ETA <= 1.8 min
+[03:26:13]   chunk 8/16: 503 docs/s, ETA <= 1.5 min
+[03:26:22]   chunk 9/16: 446 docs/s, ETA <= 1.3 min
+[03:26:30]   chunk 10/16: 533 docs/s, ETA <= 1.1 min
+[03:26:37]   chunk 11/16: 555 docs/s, ETA <= 0.9 min
+[03:26:44]   chunk 12/16: 615 docs/s, ETA <= 0.7 min
+[03:26:50]   chunk 13/16: 684 docs/s, ETA <= 0.5 min
+[03:26:54]   chunk 14/16: 937 docs/s, ETA <= 0.3 min
+[03:26:55]   chunk 15/16: 9607 docs/s, ETA <= 0.1 min
+[03:26:55]   chunk 16/16: 16993 docs/s, ETA <= 0.0 min
+[03:26:56] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/dense nDCG@10=0.2891 MAP@10=0.2524 MRR@10=0.2586 R@10=0.3993 R@100=0.6124
+[03:26:56] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/dense_prf nDCG@10=0.2856 MAP@10=0.2438 MRR@10=0.2508 R@10=0.4113 R@100=0.6300
+[03:26:56] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_k60_w1 nDCG@10=0.3871 MAP@10=0.3393 MRR@10=0.3472 R@10=0.5311 R@100=0.7593
+[03:26:56] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_k1_w3 nDCG@10=0.3401 MAP@10=0.2832 MRR@10=0.2891 R@10=0.5154 R@100=0.7456
+[03:26:56] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_scifact_train_tuned nDCG@10=0.4028 MAP@10=0.3528 MRR@10=0.3593 R@10=0.5537 R@100=0.7593
+[03:26:56] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_k60_w1_prf nDCG@10=0.3850 MAP@10=0.3330 MRR@10=0.3400 R@10=0.5439 R@100=0.7617
+[03:26:57] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_k1_w3_prf nDCG@10=0.3304 MAP@10=0.2709 MRR@10=0.2777 R@10=0.5141 R@100=0.7333
+[03:26:57] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_scifact_train_tuned_prf nDCG@10=0.3901 MAP@10=0.3365 MRR@10=0.3441 R@10=0.5532 R@100=0.7617
+[03:26:57] saved results/benchmarks/litsearch/sentence-transformers--multi-qa-MiniLM-L6-cos-v1.json
+[03:26:57] done; peak RSS 1199.6 MiB

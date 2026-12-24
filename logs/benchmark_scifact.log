@@ -1,0 +1,66 @@
+[03:26:57] == scifact/test: 5183 documents, 300 judged queries (loaded in 0.0s)
+[03:26:58] BM25 index: 0.3s
+[03:26:58] bm25                                     nDCG@10=0.6468 MAP@10=0.6024 MRR@10=0.6113 R@10=0.7712 R@100=0.8692
+[03:26:58] bm25_prf                                 nDCG@10=0.6104 MAP@10=0.5572 MRR@10=0.5650 R@10=0.7601 R@100=0.8807
+[03:26:58] saved results/benchmarks/scifact/bm25.json
+[03:27:01] BAAI/bge-base-en-v1.5@a5beb1e3e6 on mps; cache BAAI--bge-base-en-v1.5--a5beb1e3e6--6c0cf375c6c6bacb
+[03:28:38]   chunk 1/2: 42 docs/s, ETA <= 1.6 min
+[03:28:51]   chunk 2/2: 85 docs/s, ETA <= 0.0 min
+[03:28:51] BAAI--bge-base-en-v1.5/dense             nDCG@10=0.7421 MAP@10=0.6960 MRR@10=0.7069 R@10=0.8709 R@100=0.9610
+[03:28:52] BAAI--bge-base-en-v1.5/dense_prf         nDCG@10=0.7078 MAP@10=0.6556 MRR@10=0.6660 R@10=0.8546 R@100=0.9650
+[03:28:52] BAAI--bge-base-en-v1.5/rrf_k60_w1        nDCG@10=0.7063 MAP@10=0.6620 MRR@10=0.6743 R@10=0.8272 R@100=0.9660
+[03:28:52] BAAI--bge-base-en-v1.5/rrf_k1_w3         nDCG@10=0.7487 MAP@10=0.6999 MRR@10=0.7116 R@10=0.8852 R@100=0.9760
+[03:28:52] BAAI--bge-base-en-v1.5/rrf_scifact_train_tuned nDCG@10=0.7487 MAP@10=0.6999 MRR@10=0.7116 R@10=0.8852 R@100=0.9760
+[03:28:52] BAAI--bge-base-en-v1.5/rrf_k60_w1_prf    nDCG@10=0.6756 MAP@10=0.6248 MRR@10=0.6364 R@10=0.8171 R@100=0.9660
+[03:28:52] BAAI--bge-base-en-v1.5/rrf_k1_w3_prf     nDCG@10=0.7134 MAP@10=0.6588 MRR@10=0.6699 R@10=0.8689 R@100=0.9833
+[03:28:52] BAAI--bge-base-en-v1.5/rrf_scifact_train_tuned_prf nDCG@10=0.7134 MAP@10=0.6588 MRR@10=0.6699 R@10=0.8689 R@100=0.9833
+[03:28:52] saved results/benchmarks/scifact/BAAI--bge-base-en-v1.5.json
+[03:28:52] done; peak RSS 701.9 MiB
+[03:28:53] == scifact/test: 5183 documents, 300 judged queries (loaded in 0.0s)
+[03:28:53] bm25                                     nDCG@10=0.6468 MAP@10=0.6024 MRR@10=0.6113 R@10=0.7712 R@100=0.8692
+[03:28:53] bm25_prf                                 nDCG@10=0.6104 MAP@10=0.5572 MRR@10=0.5650 R@10=0.7601 R@100=0.8807
+[03:28:56] BAAI/bge-small-en-v1.5@5c38ec7c40 on mps; cache BAAI--bge-small-en-v1.5--5c38ec7c40--683068c97cb3271e
+[03:29:24]   chunk 1/2: 149 docs/s, ETA <= 0.5 min
+[03:29:27]   chunk 2/2: 283 docs/s, ETA <= 0.0 min
+[03:29:28] BAAI--bge-small-en-v1.5/dense            nDCG@10=0.7057 MAP@10=0.6613 MRR@10=0.6725 R@10=0.8296 R@100=0.9433
+[03:29:28] BAAI--bge-small-en-v1.5/dense_prf        nDCG@10=0.6897 MAP@10=0.6364 MRR@10=0.6473 R@10=0.8407 R@100=0.9617
+[03:29:28] BAAI--bge-small-en-v1.5/rrf_k60_w1       nDCG@10=0.6942 MAP@10=0.6529 MRR@10=0.6639 R@10=0.8061 R@100=0.9683
+[03:29:28] BAAI--bge-small-en-v1.5/rrf_k1_w3        nDCG@10=0.7185 MAP@10=0.6707 MRR@10=0.6827 R@10=0.8529 R@100=0.9683
+[03:29:28] BAAI--bge-small-en-v1.5/rrf_scifact_train_tuned nDCG@10=0.7175 MAP@10=0.6728 MRR@10=0.6826 R@10=0.8429 R@100=0.9650
+[03:29:28] BAAI--bge-small-en-v1.5/rrf_k60_w1_prf   nDCG@10=0.6622 MAP@10=0.6060 MRR@10=0.6156 R@10=0.8213 R@100=0.9603
+[03:29:28] BAAI--bge-small-en-v1.5/rrf_k1_w3_prf    nDCG@10=0.6955 MAP@10=0.6407 MRR@10=0.6524 R@10=0.8506 R@100=0.9750
+[03:29:28] BAAI--bge-small-en-v1.5/rrf_scifact_train_tuned_prf nDCG@10=0.6893 MAP@10=0.6344 MRR@10=0.6451 R@10=0.8439 R@100=0.9633
+[03:29:28] saved results/benchmarks/scifact/BAAI--bge-small-en-v1.5.json
+[03:29:28] done; peak RSS 706.9 MiB
+[03:29:29] == scifact/test: 5183 documents, 300 judged queries (loaded in 0.0s)
+[03:29:29] bm25                                     nDCG@10=0.6468 MAP@10=0.6024 MRR@10=0.6113 R@10=0.7712 R@100=0.8692
+[03:29:29] bm25_prf                                 nDCG@10=0.6104 MAP@10=0.5572 MRR@10=0.5650 R@10=0.7601 R@100=0.8807
+[03:29:31] intfloat/e5-small-v2@ffb93f3bd4 on mps; cache intfloat--e5-small-v2--ffb93f3bd4--5dd3f3bddc9f7695
+[03:29:58]   chunk 1/2: 151 docs/s, ETA <= 0.5 min
+[03:30:02]   chunk 2/2: 282 docs/s, ETA <= 0.0 min
+[03:30:02] intfloat--e5-small-v2/dense              nDCG@10=0.6955 MAP@10=0.6512 MRR@10=0.6662 R@10=0.8151 R@100=0.9310
+[03:30:02] intfloat--e5-small-v2/dense_prf          nDCG@10=0.6722 MAP@10=0.6226 MRR@10=0.6334 R@10=0.8093 R@100=0.9380
+[03:30:02] intfloat--e5-small-v2/rrf_k60_w1         nDCG@10=0.6924 MAP@10=0.6502 MRR@10=0.6645 R@10=0.8067 R@100=0.9583
+[03:30:03] intfloat--e5-small-v2/rrf_k1_w3          nDCG@10=0.7177 MAP@10=0.6696 MRR@10=0.6836 R@10=0.8512 R@100=0.9543
+[03:30:03] intfloat--e5-small-v2/rrf_scifact_train_tuned nDCG@10=0.7269 MAP@10=0.6805 MRR@10=0.6946 R@10=0.8529 R@100=0.9583
+[03:30:03] intfloat--e5-small-v2/rrf_k60_w1_prf     nDCG@10=0.6522 MAP@10=0.5989 MRR@10=0.6078 R@10=0.8029 R@100=0.9363
+[03:30:03] intfloat--e5-small-v2/rrf_k1_w3_prf      nDCG@10=0.6832 MAP@10=0.6289 MRR@10=0.6408 R@10=0.8349 R@100=0.9463
+[03:30:03] intfloat--e5-small-v2/rrf_scifact_train_tuned_prf nDCG@10=0.6819 MAP@10=0.6241 MRR@10=0.6357 R@10=0.8441 R@100=0.9397
+[03:30:03] saved results/benchmarks/scifact/intfloat--e5-small-v2.json
+[03:30:03] done; peak RSS 710.6 MiB
+[03:30:03] == scifact/test: 5183 documents, 300 judged queries (loaded in 0.0s)
+[03:30:03] bm25                                     nDCG@10=0.6468 MAP@10=0.6024 MRR@10=0.6113 R@10=0.7712 R@100=0.8692
+[03:30:03] bm25_prf                                 nDCG@10=0.6104 MAP@10=0.5572 MRR@10=0.5650 R@10=0.7601 R@100=0.8807
+[03:30:05] sentence-transformers/multi-qa-MiniLM-L6-cos-v1@b207367332 on mps; cache sentence-transformers--multi-qa-MiniLM-L6-cos-v1--b207367332--2779c32d82f75e79
+[03:30:19]   chunk 1/2: 299 docs/s, ETA <= 0.2 min
+[03:30:21]   chunk 2/2: 537 docs/s, ETA <= 0.0 min
+[03:30:21] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/dense nDCG@10=0.5446 MAP@10=0.5025 MRR@10=0.5166 R@10=0.6584 R@100=0.8787
+[03:30:21] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/dense_prf nDCG@10=0.5555 MAP@10=0.5096 MRR@10=0.5188 R@10=0.6854 R@100=0.8837
+[03:30:22] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_k60_w1 nDCG@10=0.6422 MAP@10=0.5922 MRR@10=0.6054 R@10=0.7834 R@100=0.9303
+[03:30:22] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_k1_w3 nDCG@10=0.5946 MAP@10=0.5320 MRR@10=0.5460 R@10=0.7776 R@100=0.9187
+[03:30:22] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_scifact_train_tuned nDCG@10=0.6534 MAP@10=0.6029 MRR@10=0.6125 R@10=0.7969 R@100=0.9303
+[03:30:22] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_k60_w1_prf nDCG@10=0.6149 MAP@10=0.5579 MRR@10=0.5649 R@10=0.7788 R@100=0.9180
+[03:30:22] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_k1_w3_prf nDCG@10=0.5987 MAP@10=0.5370 MRR@10=0.5443 R@10=0.7821 R@100=0.9253
+[03:30:22] sentence-transformers--multi-qa-MiniLM-L6-cos-v1/rrf_scifact_train_tuned_prf nDCG@10=0.6304 MAP@10=0.5686 MRR@10=0.5723 R@10=0.8114 R@100=0.9180
+[03:30:22] saved results/benchmarks/scifact/sentence-transformers--multi-qa-MiniLM-L6-cos-v1.json
+[03:30:22] done; peak RSS 713.5 MiB

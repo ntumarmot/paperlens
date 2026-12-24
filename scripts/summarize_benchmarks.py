@@ -20,6 +20,7 @@ TASKS = {
     "scidocs": "論文標題 → 被引用／共引論文（BEIR test，1,000 queries）",
     "litsearch": "文獻搜尋問題 → ML/NLP 論文（597 queries，title+abstract）",
 }
+DISPLAY = {"scifact": "SciFact", "scidocs": "SCIDOCS", "litsearch": "LitSearch"}
 MODELS = (
     "BAAI/bge-base-en-v1.5",
     "BAAI/bge-small-en-v1.5",
@@ -172,7 +173,7 @@ def svg_grouped_bars(
     peak = max((v for v in values.values() if v is not None), default=1.0)
     y_max = max(0.1, (int(peak * 10) + 1) / 10)
     band = plot_w / len(groups)
-    bar = min(24.0 * 2, (band * 0.7) / len(series))
+    bar = min(24.0 + 2, (band * 0.7) / len(series))  # <= 24px mark + 2px gap
     gap = 2
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
@@ -223,7 +224,7 @@ def svg_grouped_bars(
             )
         parts.append(
             f'<text x="{center:.1f}" y="{top + plot_h + 28}" font-size="15" fill="#0b0b0b" '
-            f'text-anchor="middle">{group}</text>'
+            f'text-anchor="middle">{DISPLAY.get(group, group)}</text>'
         )
     parts.append(
         f'<line x1="{left}" x2="{width - right}" y1="{top + plot_h}" y2="{top + plot_h}" '

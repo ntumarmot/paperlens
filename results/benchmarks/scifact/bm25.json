@@ -1,0 +1,56 @@
+{
+  "config": {
+    "bm25": {
+      "b": 0.75,
+      "k1": 1.5,
+      "tokenizer": "paperlens.text.tokenize"
+    },
+    "bm25_index_seconds": 0.3,
+    "cutoff": 10,
+    "dataset": "scifact",
+    "depth": 100,
+    "document_text": "title + '. ' + abstract (paperlens.models.Document.searchable_text)",
+    "documents": 5183,
+    "exclude_self_matches": false,
+    "git_commit": "3dd81fe5a1cda23412f8eb1ba331d5ef5ac6148c",
+    "platform": "macOS-15.3.1-arm64-arm-64bit / arm",
+    "prf": "BM25 top-3 docs, +3 terms (paperlens.query_expansion)",
+    "queries": 300,
+    "split": "test",
+    "timestamp": "2026-12-24T19:26:58+00:00"
+  },
+  "results": {
+    "bm25": {
+      "metrics": {
+        "MAP@10": 0.6024195767195767,
+        "MRR@10": 0.6113201058201059,
+        "P@10": 0.085,
+        "Recall@10": 0.7711666666666667,
+        "Recall@100": 0.8692222222222221,
+        "Recall@20": 0.8026666666666668,
+        "Recall@5": 0.7027777777777777,
+        "Recall@50": 0.8545555555555556,
+        "nDCG@10": 0.646828771774438,
+        "queries": 300.0
+      },
+      "ms_per_query": 1.3,
+      "search_seconds": 0.39
+    },
+    "bm25_prf": {
+      "metrics": {
+        "MAP@10": 0.5571851851851852,
+        "MRR@10": 0.5649907407407407,
+        "P@10": 0.08333333333333331,
+        "Recall@10": 0.7601111111111111,
+        "Recall@100": 0.8806666666666668,
+        "Recall@20": 0.8047777777777778,
+        "Recall@5": 0.7069444444444444,
+        "Recall@50": 0.8587777777777778,
+        "nDCG@10": 0.6103992637029948,
+        "queries": 300.0
+      },
+      "ms_per_query": 0.77,
+      "search_seconds": 0.23
+    }
+  }
+}
