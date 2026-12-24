@@ -141,6 +141,37 @@ uv run python scripts/compare_dense_models.py   # 結果：results/dense_model_c
 預設值定義在 `src/paperlens/dense.py` 的 `DEFAULT_MODEL`，以及 `src/paperlens/service.py` 的
 `DEFAULT_RRF_K`、`DEFAULT_RRF_WEIGHTS`。舊的 `k = 60` 結果保留在
 [`results/scifact_test_baseline.json`](results/scifact_test_baseline.json)。
+用原本的 CLI 重跑一次 SciFact，數字與上表完全相同，結果在 `results/scifact_reproduction/`。
+
+## 跨領域 zero-shot 實驗（SCIDOCS、LitSearch）
+
+把 SciFact 上選好的設定**原封不動**搬到兩個新領域，目標資料的 qrels 只用來回報、不用來選任何參數。
+完整說明見 [跨領域實驗報告](docs/跨領域實驗報告.md)，全部表格見
+[`results/benchmarks/SUMMARY.md`](results/benchmarks/SUMMARY.md)。
+
+| 資料集（任務） | BM25 | Dense（bge-base） | Hybrid（RRF k=1, 1:3） |
+|---|---:|---:|---:|
+| SciFact（主張 → 論文，300 queries） | 0.6468 | 0.7421 | **0.7487** |
+| SCIDOCS（標題 → 引用論文，1,000 queries） | 0.1493 | **0.2185** | 0.2176 |
+| LitSearch（ML/NLP 文獻搜尋，597 queries） | 0.3681 | 0.4490 | **0.4677** |
+
+（nDCG@10；三個資料集用同一套流程，每個 ranker 取前 100 名再融合。）
+
+- 四個 Dense 模型的排名在三個資料集上完全一致：bge-base > bge-small > e5-small > MiniLM。
+- Hybrid 在三個資料集都顯著贏 BM25；贏 Dense 的幅度在 SciFact、LitSearch 顯著，SCIDOCS 則打平。
+- RRF 原論文預設（k=60, 1:1）在 dense 模型強時反而變差；RRF 參數應跟著 dense 模型一起選。
+- 查詢擴展（PRF）在 48 組比較中有 45 組讓 nDCG@10 下降，所以預設維持關閉。
+- 分數高低不能跨資料集比較：三者的任務定義不同，SCIDOCS 的「相關」是引用關係，不是主張證據。
+
+```bash
+uv run python scripts/download_dataset.py scidocs     # ~19 MB，HF 上的 BEIR 官方檔案，固定 revision
+uv run python scripts/download_dataset.py litsearch   # 只讀標題與摘要欄位，~35 MB
+scripts/run_matrix.sh                                 # 3 資料集 × 4 模型；完成的組合會跳過
+uv run python scripts/summarize_benchmarks.py         # 產生 SUMMARY.md / .csv 與圖表
+uv run python scripts/build_indexes.py litsearch      # 讓 App 直接重用已算好的 embeddings
+```
+
+下載後重新整理網頁，側欄的資料集選單會出現 SCIDOCS 與 LitSearch。
 
 ## 重現評估
 
@@ -170,15 +201,22 @@ paperlens/
 ├── data/
 │   ├── demo/                    # 可提交的小型合成資料
 │   ├── scifact/                 # 下載後產生，不提交
+│   ├── scidocs/ litsearch/      # download_dataset.py 產生（含 manifest.json），不提交
 │   └── cache/                   # embeddings，不提交
 ├── results/                     # 可重現的 baseline 結果
+│   └── benchmarks/              # 跨領域實驗：每個資料集的 JSON、per-query CSV、SUMMARY、圖表
 ├── scripts/
 │   ├── download_scifact.py      # 下載並安全解壓縮 SciFact
+│   ├── download_dataset.py      # 下載 SCIDOCS / LitSearch 並轉成 BEIR 格式
+│   ├── run_benchmark.py         # 凍結設定的跨領域實驗（可中斷續跑）
+│   ├── run_matrix.sh            # 全部資料集 × 模型
+│   ├── summarize_benchmarks.py  # 彙整表格與圖表
 │   ├── build_indexes.py         # 建立 dense embeddings
 │   ├── tune_rrf.py              # 在 train 上調 RRF 參數
 │   ├── compare_dense_models.py  # 比較 Dense 模型
 │   └── prepare_demo.py          # demo 快速準備
 ├── src/paperlens/
+│   ├── benchmark.py             # 大語料批次檢索、embedding 快取、bootstrap
 │   ├── bm25.py                  # BM25 與詞項貢獻
 │   ├── dense.py                 # Sentence Transformer 與 cache
 │   ├── hybrid.py                # RRF
@@ -191,6 +229,8 @@ paperlens/
 ## 已知限制
 
 - SciFact 的內容與 query 都是英文，目前 tokenizer 主要針對英文設計。
+- LitSearch 原始語料約 9.7% 的文件沒有標題與摘要；它們保留在語料中，App 顯示為 "Untitled document"。
+- 「可能沒有相關論文」的門檻是在 SciFact 上選的，用在 SCIDOCS / LitSearch 只供參考。
 - 「最可能相關的句子」用 query-term overlap 選取，不是支持／反駁分類器。
 - OpenAlex 的 title matching 仍可能找不到資料；找不到比錯配更安全。
 - `bge-base` 約 440 MB，第一次建立索引比 MiniLM 慢；展示前請先在有網路時跑完 `build_indexes.py`。

@@ -175,6 +175,7 @@ def svg_grouped_bars(
     band = plot_w / len(groups)
     bar = min(24.0 + 2, (band * 0.7) / len(series))  # <= 24px mark + 2px gap
     gap = 2
+    label_size = 12 if len(series) <= 3 else 10
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'font-family="Inter, -apple-system, Segoe UI, sans-serif">',
@@ -219,8 +220,8 @@ def svg_grouped_bars(
                 f"{y:.1f} H{x + w - r:.1f} Q{x + w:.1f},{y:.1f} {x + w:.1f},{y + r:.1f} "
                 f'V{top + plot_h} Z" fill="{SERIES_COLORS[s_index]}">'
                 f"<title>{group} · {name}: {value:.4f}</title></path>"
-                f'<text x="{x + w / 2:.1f}" y="{y - 6:.1f}" font-size="12" fill="#0b0b0b" '
-                f'text-anchor="middle">{value:.3f}</text>'
+                f'<text x="{x + w / 2:.1f}" y="{y - 6:.1f}" font-size="{label_size}" '
+                f'fill="#0b0b0b" text-anchor="middle">{f"{value:.3f}".lstrip("0")}</text>'
             )
         parts.append(
             f'<text x="{center:.1f}" y="{top + plot_h + 28}" font-size="15" fill="#0b0b0b" '
