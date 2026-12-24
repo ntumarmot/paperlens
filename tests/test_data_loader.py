@@ -53,3 +53,25 @@ def test_discover_datasets_prefers_scifact_and_falls_back_to_demo(tmp_path):
     make("scifact")
     assert list(discover_datasets(tmp_path)) == ["SciFact（正式資料）", "內建 Demo（小型資料）"]
 
+    make("litsearch")
+    assert list(discover_datasets(tmp_path)) == [
+        "SciFact（正式資料）",
+        "LitSearch（文獻搜尋）",
+        "內建 Demo（小型資料）",
+    ]
+
+
+def test_missing_title_is_kept_empty(tmp_path):
+    from paperlens.data_loader import load_beir_dataset
+
+    (tmp_path / "qrels").mkdir()
+    (tmp_path / "corpus.jsonl").write_text(
+        '{"_id": "d1", "title": "", "text": "abstract only"}\n', encoding="utf-8"
+    )
+    (tmp_path / "queries.jsonl").write_text('{"_id": "q1", "text": "query"}\n', encoding="utf-8")
+    (tmp_path / "qrels" / "test.tsv").write_text(
+        "query-id\tcorpus-id\tscore\nq1\td1\t1\n", encoding="utf-8"
+    )
+    document = load_beir_dataset(tmp_path).documents[0]
+    assert document.title == ""
+    assert document.searchable_text == "abstract only"

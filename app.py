@@ -40,6 +40,20 @@ st.set_page_config(
 st.markdown(APP_CSS, unsafe_allow_html=True)
 
 
+DATASET_NOTES = {
+    "scifact": "已載入 BEIR SciFact 正式資料：科學主張 → 相關論文。",
+    "scidocs": (
+        "已載入 BEIR SCIDOCS：查詢是論文標題，相關文件是它引用或共同被引用的論文。"
+        "這是引用預測，不是主張查證。"
+    ),
+    "litsearch": (
+        "已載入 LitSearch：ML/NLP 文獻搜尋問題 → 論文（只用標題與摘要）。"
+        "約 6 千篇原始資料沒有標題與摘要，仍保留在語料中。"
+        "「可能沒有相關論文」門檻是在 SciFact 上選的，這裡僅供參考。"
+    ),
+}
+
+
 @st.cache_resource(show_spinner=False)
 def get_service(dataset_path: str) -> PaperLensService:
     dataset = load_beir_dataset(dataset_path)
@@ -55,7 +69,7 @@ def dataset_status(service: PaperLensService) -> None:
     if dataset.root.name == "demo":
         st.sidebar.warning("目前是合成 demo 資料，不能當作正式實驗結果。")
     else:
-        st.sidebar.success("已載入 BEIR SciFact 正式資料。")
+        st.sidebar.success(DATASET_NOTES.get(dataset.root.name, f"已載入 {dataset.root.name}。"))
 
 
 def render_search_response(response: SearchResponse, openalex: OpenAlexClient) -> None:

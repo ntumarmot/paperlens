@@ -123,12 +123,15 @@ def discover_datasets(project_root: str | Path) -> dict[str, Path]:
     """Datasets present on disk, in menu order; the first one is the default.
 
     SciFact comes first so it is the default once downloaded; a fresh clone
-    without it falls back to the committed demo data.
+    without it falls back to the committed demo data. SCIDOCS and LitSearch
+    appear only after scripts/download_dataset.py has fetched them.
     """
 
     project = Path(project_root).resolve()
     candidates = {
         "SciFact（正式資料）": project / "data" / "scifact",
+        "SCIDOCS（引用預測）": project / "data" / "scidocs",
+        "LitSearch（文獻搜尋）": project / "data" / "litsearch",
         "內建 Demo（小型資料）": project / "data" / "demo",
     }
     return {

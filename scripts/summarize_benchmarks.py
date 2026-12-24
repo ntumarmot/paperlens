@@ -38,7 +38,16 @@ METHOD_LABELS = {
     "rrf_k1_w3": "RRF k=1, 1:3（App 預設）",
     "rrf_scifact_train_tuned": "RRF（SciFact train 調參）",
 }
-COLUMNS = ("nDCG@10", "MAP@10", "MRR@10", "P@10", "Recall@5", "Recall@10", "Recall@100")
+COLUMNS = (
+    "nDCG@10",
+    "MAP@10",
+    "MRR@10",
+    "P@10",
+    "Recall@5",
+    "Recall@10",
+    "Recall@20",
+    "Recall@100",
+)
 
 
 def load(dataset: str, name: str) -> dict | None:
@@ -291,7 +300,7 @@ def main() -> None:
     args.output.write_text("\n".join(sections), encoding="utf-8")
 
     with (args.output.with_suffix(".csv")).open("w", encoding="utf-8", newline="") as handle:
-        keys = ["dataset", "model", "method", "prf", "queries", *COLUMNS, "Recall@20", "Recall@50"]
+        keys = ["dataset", "model", "method", "prf", "queries", *COLUMNS, "Recall@50"]
         writer = csv.DictWriter(handle, fieldnames=keys, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(all_rows)

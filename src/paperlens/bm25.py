@@ -37,6 +37,25 @@ class BM25Retriever:
             for term, frequency in document_frequency.items()
         }
 
+        # Postings with precomputed contributions, so scoring a query touches
+        # only documents that contain its terms (needed for 64k-paper corpora).
+        doc_indices: dict[str, list[int]] = {}
+        frequencies: dict[str, list[int]] = {}
+        for doc_index, counts in enumerate(self.term_frequencies):
+            for term, frequency in counts.items():
+                doc_indices.setdefault(term, []).append(doc_index)
+                frequencies.setdefault(term, []).append(frequency)
+        length_ratio = self.doc_lengths / self.average_doc_length
+        self.postings: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        for term, indices in doc_indices.items():
+            index_array = np.asarray(indices, dtype=np.int64)
+            tf = np.asarray(frequencies[term], dtype=np.float64)
+            denominator = tf + self.k1 * (1.0 - self.b + self.b * length_ratio[index_array])
+            self.postings[term] = (
+                index_array,
+                self.idf[term] * (tf * (self.k1 + 1.0)) / denominator,
+            )
+
     def _term_contribution(self, term: str, doc_index: int) -> float:
         frequency = self.term_frequencies[doc_index].get(term, 0)
         if frequency == 0:
@@ -56,10 +75,10 @@ class BM25Retriever:
     def score(self, query: str) -> np.ndarray:
         query_terms = set(tokenize(query))
         scores = np.zeros(len(self.documents), dtype=np.float64)
-        for doc_index in range(len(self.documents)):
-            scores[doc_index] = sum(
-                self._term_contribution(term, doc_index) for term in query_terms
-            )
+        for term in query_terms:
+            if term in self.postings:
+                indices, contributions = self.postings[term]
+                scores[indices] += contributions
         return scores
 
     def search(self, query: str, *, top_k: int = 10) -> list[SearchHit]:
