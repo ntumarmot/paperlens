@@ -81,6 +81,8 @@ def rows_for(dataset: str) -> list[dict]:
                     continue
                 if key == "rrf_scifact_train_tuned":
                     setting = result["rrf"]
+                    if setting == {"k": 1, "weights": [1.0, 3.0]}:
+                        continue  # same run as the app default row
                     label = f"RRF（SciFact train：k={setting['k']}, 1:{setting['weights'][1]:g}）"
                 rows.append(
                     {
@@ -265,6 +267,52 @@ def charts(datasets: list[str]) -> list[Path]:
     return written
 
 
+def read_per_query(dataset: str, name: str) -> dict[str, dict[str, float]]:
+    path = RESULTS / dataset / "per_query" / f"{name}.csv"
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8") as handle:
+        return {
+            row.pop("query-id"): {key: float(value) for key, value in row.items()}
+            for row in csv.DictReader(handle)
+        }
+
+
+def complementarity(datasets: list[str]) -> str:
+    """How often each ranker finds a relevant paper in the top 10 when the other does not."""
+
+    lines = [
+        "| 資料集 | queries | 兩者皆中 | 只有 BM25 中 | 只有 Dense 中 | 皆未中 | RRF k=1, 1:3 中 |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    slug = "BAAI--bge-base-en-v1.5"
+    for dataset in datasets:
+        bm25 = read_per_query(dataset, "bm25")
+        dense = read_per_query(dataset, f"{slug}/dense")
+        fused = read_per_query(dataset, f"{slug}/rrf_k1_w3")
+        if not (bm25 and dense and fused):
+            continue
+        counts = {"both": 0, "bm25": 0, "dense": 0, "none": 0}
+        for qid in bm25:
+            lexical, semantic = bm25[qid]["Recall@10"] > 0, dense[qid]["Recall@10"] > 0
+            key = (
+                "both"
+                if lexical and semantic
+                else "bm25"
+                if lexical
+                else "dense"
+                if semantic
+                else "none"
+            )
+            counts[key] += 1
+        hybrid_hits = sum(row["Recall@10"] > 0 for row in fused.values())
+        lines.append(
+            f"| {dataset} | {len(bm25)} | {counts['both']} | {counts['bm25']} | "
+            f"{counts['dense']} | {counts['none']} | {hybrid_hits} |"
+        )
+    return "\n".join(lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=RESULTS / "SUMMARY.md")
@@ -296,7 +344,17 @@ def main() -> None:
         missing = [SHORT[m] for m in MODELS if not load(dataset, m.replace("/", "--") + ".json")]
         if missing:
             sections += ["", "NOT RUN：" + "、".join(missing)]
-    sections += ["", "## 執行成本", "", runtime_table(list(DATASETS)), ""]
+    sections += [
+        "",
+        "## BM25 與 Dense 的互補性（bge-base，前 10 名內至少一篇相關）",
+        "",
+        complementarity(list(DATASETS)),
+        "",
+        "## 執行成本",
+        "",
+        runtime_table(list(DATASETS)),
+        "",
+    ]
     args.output.write_text("\n".join(sections), encoding="utf-8")
 
     with (args.output.with_suffix(".csv")).open("w", encoding="utf-8", newline="") as handle:
