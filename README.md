@@ -112,7 +112,7 @@ uv run streamlit run app.py
 
 BEIR SciFact 沒有 validation split，所以用 **train qrels（809 個 claims）** 調參。
 搜尋 `k ∈ {1, 5, 10, 30, 60}`、Dense 權重 `w ∈ {0.25, 0.5, 0.75, 1.0}`（BM25 權重固定為 1），
-選出 `k = 1, w = 1`。原論文預設 `k = 60` 時，兩邊都排在中段的文件會擠掉只被其中一邊排在前面的正確答案。
+依 train nDCG@10 選出 `k = 1, w = 1`，test 只在設定凍結後跑一次。原論文預設 `k = 60` 時，兩邊都排在中段的文件會擠掉只被其中一邊排在前面的正確答案。
 
 ```bash
 uv run python scripts/tune_rrf.py   # 結果：results/rrf_tuning.json
@@ -122,7 +122,7 @@ uv run python scripts/tune_rrf.py   # 結果：results/rrf_tuning.json
 
 用同樣的 train-only 流程比較四個模型：每個模型各自在 train 上調 RRF
 （`k ∈ {1, 5, 10, 30, 60}`，Dense 權重擴大到 `{0.25, …, 5.0}`，也把「只用 Dense」當成一個選項），
-再依 train nDCG@10 選模型。BGE 與 E5 會自動加上它們訓練時使用的 query／passage 前綴。
+再依 train nDCG@10 選模型（test 分數只用來報告，不參與選擇）。BGE 與 E5 會自動加上它們訓練時使用的 query／passage 前綴。
 
 | Dense 模型 | 選出的 RRF | train Hybrid | test Dense | test Hybrid |
 |---|---|---:|---:|---:|
