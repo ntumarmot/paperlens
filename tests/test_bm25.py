@@ -30,3 +30,14 @@ def test_bm25_does_not_rank_documents_without_query_terms():
     ]
     hits = BM25Retriever(documents).search("aspirin", top_k=3)
     assert [hit.document.doc_id for hit in hits] == ["d1"]
+
+
+def test_bm25_matched_terms_skip_stopwords():
+    documents = [
+        Document("d1", "Platelet response", "The aspirin dose inhibits platelet aggregation."),
+        Document("d2", "Plant growth", "Sunlight supports photosynthesis of the leaf."),
+    ]
+    retriever = BM25Retriever(documents)
+    hit = retriever.search("the aspirin of platelet", top_k=2)[0]
+    assert hit.document.doc_id == "d1"
+    assert set(hit.matched_terms) == {"aspirin", "platelet"}

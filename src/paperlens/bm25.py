@@ -9,7 +9,7 @@ from collections.abc import Sequence
 import numpy as np
 
 from paperlens.models import Document, SearchHit
-from paperlens.text import best_matching_sentence, tokenize
+from paperlens.text import STOPWORDS, best_matching_sentence, tokenize
 
 
 class BM25Retriever:
@@ -82,7 +82,9 @@ class BM25Retriever:
                 for term, contribution in sorted(
                     contributions.items(), key=lambda item: item[1], reverse=True
                 )
-                if contribution > 0
+                # Stopwords still count toward the score (IDF keeps them tiny), but
+                # listing "the" or "of" as a reason for the match explains nothing.
+                if contribution > 0 and term not in STOPWORDS
             ]
             hits.append(
                 SearchHit(
