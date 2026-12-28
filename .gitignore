@@ -15,3 +15,6 @@ data/openalex_cache.json
 
 # Consumer Health Vocabulary (download with scripts/download_chv.py)
 data/chv/
+
+# MedlinePlus health topics (download with scripts/download_medlineplus.py)
+data/medlineplus/

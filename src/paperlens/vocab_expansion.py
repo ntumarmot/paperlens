@@ -1,4 +1,7 @@
-"""Expand lay health wording with professional terms from the Consumer Health Vocabulary.
+"""Expand lay health wording with professional terms from health vocabularies.
+
+Two sources are supported: the Consumer Health Vocabulary (CHV) and the
+MedlinePlus health topics. CHV is described first; MedlinePlus at the end.
 
 The open-access Consumer Health Vocabulary (CHV) links each UMLS concept to the
 words people use for it ("heart attack") and to its professional name
@@ -19,12 +22,21 @@ The mapping is kept deliberately conservative:
   unscored UMLS bookkeeping names ("more (qualifier value)");
 * phrases are matched longest first, so "high blood pressure" wins over
   "blood pressure".
+
+MedlinePlus (``build_medlineplus_mapping``) is a list of about 1,000 health
+topics, each with a title ("Blood Thinners"), aliases ("Anticoagulants") and
+MeSH headings. It has no familiarity scores, so instead every name of a topic
+can trigger the others, and a name is only added if it occurs as a phrase in
+the paper collection (names papers never use, such as "brain attack", cannot
+help BM25). Names of three letters or fewer (abbreviations such as "MI") are
+skipped, and a phrase shared by several topics is skipped as ambiguous.
 """
 
 from __future__ import annotations
 
 import csv
 import re
+import xml.etree.ElementTree as ET
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
@@ -57,7 +69,10 @@ def _familiarity(value: str) -> float | None:
     return score if score >= 0 else None
 
 
-def build_mapping(rows: Iterable[list[str]]) -> dict[tuple[str, ...], str]:
+Mapping = dict[tuple[str, ...], tuple[str, ...]]
+
+
+def build_mapping(rows: Iterable[list[str]]) -> Mapping:
     """Map lay phrases (as token tuples) to a professional name.
 
     ``rows`` are CHV concept-term rows. Returns only unambiguous phrases whose
@@ -95,17 +110,70 @@ def build_mapping(rows: Iterable[list[str]]) -> dict[tuple[str, ...], str]:
     for tokens, targets in candidates.items():
         concepts = {cui for cui, _ in targets}
         if len(concepts) == 1:
-            mapping[tokens] = sorted(name for _, name in targets)[0]
+            mapping[tokens] = (sorted(name for _, name in targets)[0],)
     return mapping
 
 
-def load_chv(path: Path) -> dict[tuple[str, ...], str]:
+def load_chv(path: Path) -> Mapping:
     with path.open(encoding="utf-8", errors="replace", newline="") as handle:
         return build_mapping(csv.reader(handle, delimiter="\t"))
 
 
+_PARENTHETICAL = re.compile(r"\s*\([^)]*\)")
+
+
+def _topic_names(topic: ET.Element) -> list[str]:
+    names = [topic.get("title", "")]
+    names += [element.text or "" for element in topic.findall("also-called")]
+    names += [element.text or "" for element in topic.findall("mesh-heading/descriptor")]
+    cleaned = []
+    for name in names:
+        # MeSH writes "Kidney Failure, Chronic"; keep the head phrase.
+        name = _PARENTHETICAL.sub("", name).split(",")[0].strip()
+        tokens = tokenize(name)
+        if tokens and len(tokens) <= MAX_PHRASE_TOKENS and len("".join(tokens)) > 3:
+            cleaned.append(" ".join(tokens))
+    return sorted(set(cleaned))
+
+
+def build_medlineplus_mapping(topics: Iterable[ET.Element], corpus_texts: Iterable[str]) -> Mapping:
+    """Map each name of a MedlinePlus topic to the topic's other names used in papers."""
+
+    corpus = " " + " ".join(" ".join(tokenize(text)) for text in corpus_texts) + " "
+    groups = [_topic_names(topic) for topic in topics]
+    owners: dict[str, set[int]] = defaultdict(set)
+    for index, names in enumerate(groups):
+        for name in names:
+            owners[name].add(index)
+
+    mapping: Mapping = {}
+    for names in groups:
+        in_papers = [name for name in names if f" {name} " in corpus]
+        for name in names:
+            if len(owners[name]) > 1 or name in STOPWORDS:
+                continue
+            targets = tuple(other for other in in_papers if other != name)
+            if targets:
+                mapping[tuple(name.split())] = targets
+    return mapping
+
+
+def load_medlineplus(path: Path, corpus_texts: Iterable[str]) -> Mapping:
+    root = ET.parse(path).getroot()
+    topics = [t for t in root.findall("health-topic") if t.get("language") == "English"]
+    return build_medlineplus_mapping(topics, corpus_texts)
+
+
+def merge_mappings(*mappings: Mapping) -> Mapping:
+    merged: dict[tuple[str, ...], list[str]] = defaultdict(list)
+    for mapping in mappings:
+        for phrase, names in mapping.items():
+            merged[phrase] += [name for name in names if name not in merged[phrase]]
+    return {phrase: tuple(names) for phrase, names in merged.items()}
+
+
 class VocabExpander:
-    def __init__(self, mapping: dict[tuple[str, ...], str]):
+    def __init__(self, mapping: Mapping):
         self.mapping = mapping
 
     @classmethod
@@ -125,16 +193,17 @@ class VocabExpander:
         index = 0
         while index < len(tokens):
             for length in range(min(MAX_PHRASE_TOKENS, len(tokens) - index), 0, -1):
-                name = self.mapping.get(tuple(tokens[index : index + length]))
-                if name is not None:
-                    new_words = [
-                        word
-                        for word in tokenize(name)
-                        if word not in present and word not in STOPWORDS and len(word) > 3
-                    ]
-                    if new_words:
-                        additions.append(" ".join(new_words))
-                        present.update(new_words)
+                names = self.mapping.get(tuple(tokens[index : index + length]))
+                if names is not None:
+                    for name in names:
+                        new_words = [
+                            word
+                            for word in tokenize(name)
+                            if word not in present and word not in STOPWORDS and len(word) > 3
+                        ]
+                        if new_words:
+                            additions.append(" ".join(new_words))
+                            present.update(new_words)
                     index += length
                     break
             else:

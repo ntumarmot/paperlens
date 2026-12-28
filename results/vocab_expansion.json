@@ -7,10 +7,18 @@
    3.0
   ]
  },
+ "vocabularies": {
+  "CHV": "CHV_concepts_terms_flatfile_20110204.tsv",
+  "MedlinePlus": "mplus_topics_2026-12-26.xml"
+ },
  "results": {
   "casual-50": {
    "queries": 50,
-   "expanded": 23,
+   "expanded": {
+    "CHV": 23,
+    "MedlinePlus": 15,
+    "CHV + MedlinePlus": 33
+   },
    "BM25": {
     "nDCG@10": 0.36,
     "top1": 13,
@@ -20,6 +28,16 @@
     "nDCG@10": 0.37,
     "top1": 14,
     "top10": 24
+   },
+   "BM25 + MedlinePlus": {
+    "nDCG@10": 0.344,
+    "top1": 12,
+    "top10": 23
+   },
+   "BM25 + CHV + MedlinePlus": {
+    "nDCG@10": 0.354,
+    "top1": 13,
+    "top10": 23
    },
    "Dense (bge-base)": {
     "nDCG@10": 0.646,
@@ -35,11 +53,25 @@
     "nDCG@10": 0.639,
     "top1": 24,
     "top10": 39
+   },
+   "Hybrid (BM25 + MedlinePlus)": {
+    "nDCG@10": 0.639,
+    "top1": 24,
+    "top10": 39
+   },
+   "Hybrid (BM25 + CHV + MedlinePlus)": {
+    "nDCG@10": 0.639,
+    "top1": 24,
+    "top10": 39
    }
   },
   "original-50": {
    "queries": 50,
-   "expanded": 22,
+   "expanded": {
+    "CHV": 22,
+    "MedlinePlus": 14,
+    "CHV + MedlinePlus": 32
+   },
    "BM25": {
     "nDCG@10": 0.645,
     "top1": 29,
@@ -47,6 +79,16 @@
    },
    "BM25 + CHV": {
     "nDCG@10": 0.632,
+    "top1": 29,
+    "top10": 35
+   },
+   "BM25 + MedlinePlus": {
+    "nDCG@10": 0.641,
+    "top1": 29,
+    "top10": 37
+   },
+   "BM25 + CHV + MedlinePlus": {
+    "nDCG@10": 0.628,
     "top1": 29,
     "top10": 35
    },
@@ -64,11 +106,25 @@
     "nDCG@10": 0.783,
     "top1": 35,
     "top10": 45
+   },
+   "Hybrid (BM25 + MedlinePlus)": {
+    "nDCG@10": 0.783,
+    "top1": 35,
+    "top10": 45
+   },
+   "Hybrid (BM25 + CHV + MedlinePlus)": {
+    "nDCG@10": 0.783,
+    "top1": 35,
+    "top10": 45
    }
   },
   "original-300": {
    "queries": 300,
-   "expanded": 111,
+   "expanded": {
+    "CHV": 111,
+    "MedlinePlus": 70,
+    "CHV + MedlinePlus": 141
+   },
    "BM25": {
     "nDCG@10": 0.647,
     "top1": 158,
@@ -77,6 +133,16 @@
    "BM25 + CHV": {
     "nDCG@10": 0.636,
     "top1": 155,
+    "top10": 234
+   },
+   "BM25 + MedlinePlus": {
+    "nDCG@10": 0.634,
+    "top1": 153,
+    "top10": 236
+   },
+   "BM25 + CHV + MedlinePlus": {
+    "nDCG@10": 0.628,
+    "top1": 152,
     "top10": 234
    },
    "Dense (bge-base)": {
@@ -93,257 +159,582 @@
     "nDCG@10": 0.749,
     "top1": 186,
     "top10": 268
+   },
+   "Hybrid (BM25 + MedlinePlus)": {
+    "nDCG@10": 0.748,
+    "top1": 186,
+    "top10": 268
+   },
+   "Hybrid (BM25 + CHV + MedlinePlus)": {
+    "nDCG@10": 0.748,
+    "top1": 186,
+    "top10": 268
    }
   }
  },
  "casual_expansions": {
   "13": {
    "casual_text": "About 5% of babies who die around birth die because they were born too small.",
-   "added": [
-    "parturition"
-   ]
+   "added": {
+    "CHV": [
+     "parturition"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "parturition"
+    ]
+   }
   },
   "249": {
    "casual_text": "Taking the bile acid CDCA makes your body burn fewer calories.",
-   "added": [
-    "acids"
-   ]
+   "added": {
+    "CHV": [
+     "acids"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "acids"
+    ]
+   }
   },
   "268": {
    "casual_text": "Being out in the cold makes your body build more of the fat that burns energy.",
-   "added": [
-    "vitality"
-   ]
+   "added": {
+    "CHV": [
+     "vitality"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "vitality"
+    ]
+   }
   },
   "274": {
    "casual_text": "Using nicotine patches or gum together with quit-smoking pills helps more people stay off cigarettes for a whole year than varenicline alone.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "338": {
    "casual_text": "The steroid dexamethasone lowers the chance of bleeding after surgery.",
-   "added": [
-    "hemorrhage"
-   ]
+   "added": {
+    "CHV": [
+     "hemorrhage"
+    ],
+    "MedlinePlus": [
+     "hemorrhage",
+     "operation",
+     "surgical procedures"
+    ],
+    "CHV + MedlinePlus": [
+     "hemorrhage",
+     "operation",
+     "surgical procedures"
+    ]
+   }
   },
   "386": {
    "casual_text": "Most mistakes nurses make when giving drugs through an IV happen when they inject it all at once or when the medicine needs several steps to prepare.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "medications",
+     "medicines"
+    ],
+    "CHV + MedlinePlus": [
+     "medications",
+     "medicines"
+    ]
+   }
   },
   "411": {
    "casual_text": "Kids who have seizures from a high fever are more likely to get epilepsy later.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "431": {
    "casual_text": "Brain cells die because FoxO3a gets switched on by oxidative stress.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "psychological"
+    ],
+    "CHV + MedlinePlus": [
+     "psychological"
+    ]
+   }
   },
   "439": {
    "casual_text": "In zebrafish embryos, the Pk protein ends up on the front side of the cells that become the nervous system.",
-   "added": [
-    "embryo"
-   ]
+   "added": {
+    "CHV": [
+     "embryo"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "embryo"
+    ]
+   }
   },
   "440": {
    "casual_text": "In zebrafish embryos, the Pk protein ends up on the front side of the cells that form the early backbone.",
-   "added": [
-    "embryo"
-   ]
+   "added": {
+    "CHV": [
+     "embryo"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "embryo"
+    ]
+   }
   },
   "478": {
    "casual_text": "Immune T cells missing the Golli protein tend to become lazy and unresponsive when there is too much calcium inside them.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "502": {
    "casual_text": "Making crowded maternity hospitals better organized actually makes them less efficient.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "health care facilities"
+    ],
+    "CHV + MedlinePlus": [
+     "health care facilities"
+    ]
+   }
   },
   "507": {
    "casual_text": "Parasitic worms mess with the immune system and help tuberculosis bacteria grow.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "508": {
    "casual_text": "Scientists can only get blood stem cells to about 50% purity.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "hematopoietic cell transplantation"
+    ],
+    "CHV + MedlinePlus": [
+     "hematopoietic cell transplantation"
+    ]
+   }
   },
   "513": {
    "casual_text": "Being really fit makes you more likely to die.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "528": {
    "casual_text": "People with the spinal cord disease caused by the HTLV-1 virus make antibodies that also attack a part of the virus's Tax protein.",
-   "added": [
-    "diseases",
-    "human t-lymphotropic"
-   ]
+   "added": {
+    "CHV": [
+     "diseases",
+     "human t-lymphotropic"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "diseases",
+     "human t-lymphotropic"
+    ]
+   }
   },
   "533": {
    "casual_text": "Having too much clotting protein in your blood makes leg artery bypass grafts more likely to clog.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "552": {
    "casual_text": "Gut immune cells that react to gluten pile up in the small intestine after celiac patients start a gluten-free diet.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "554": {
    "casual_text": "When immune cells die after being triggered by antibody clumps, they release a danger-signal protein called HMGB1.",
-   "added": [
-    "antibodies"
-   ]
+   "added": {
+    "CHV": [
+     "antibodies"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "antibodies"
+    ]
+   }
   },
   "560": {
    "casual_text": "The immune system makes both cells that cause inflammation and cells that calm it down.",
-   "added": [
-    "causality"
-   ]
+   "added": {
+    "CHV": [
+     "causality"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "causality"
+    ]
+   }
   },
   "593": {
    "casual_text": "Heart failure has gone down by 10% in women since 1979.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "cardiac",
+     "congestive"
+    ],
+    "CHV + MedlinePlus": [
+     "cardiac",
+     "congestive"
+    ]
+   }
   },
   "628": {
    "casual_text": "The HTLV-1 virus is most common in people of African descent.",
-   "added": [
-    "human t-lymphotropic"
-   ]
+   "added": {
+    "CHV": [
+     "human t-lymphotropic"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "human t-lymphotropic"
+    ]
+   }
   },
   "641": {
    "casual_text": "Talk therapy can really help people who can't sleep.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "644": {
    "casual_text": "Taking insulin makes your kidneys more likely to fail.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "hypoglycemic agents"
+    ],
+    "CHV + MedlinePlus": [
+     "hypoglycemic agents"
+    ]
+   }
   },
   "684": {
    "casual_text": "Removing the clpC gene from a common soil bacterium doesn't change how well it forms spores.",
-   "added": [
-    "reproduction"
-   ]
+   "added": {
+    "CHV": [
+     "reproduction"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "reproduction"
+    ]
+   }
   },
   "715": {
    "casual_text": "Even small amounts of the tiny RNA miR7a can switch off genes and do something in the ovaries.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "718": {
    "casual_text": "Across many species, DNA regions that are loosely packed also have fewer chemical tags on them.",
-   "added": [
-    "poly"
-   ]
+   "added": {
+    "CHV": [
+     "poly"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "poly"
+    ]
+   }
   },
   "723": {
    "casual_text": "The protein Ly49Q helps white blood cells find their way to infected or inflamed spots in the body.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "775": {
    "casual_text": "Mice missing a DNA-copying enzyme are more easily damaged by radiation.",
-   "added": [
-    "enzymes"
-   ]
+   "added": {
+    "CHV": [
+     "enzymes"
+    ],
+    "MedlinePlus": [
+     "environmental exposure"
+    ],
+    "CHV + MedlinePlus": [
+     "enzymes",
+     "environmental exposure"
+    ]
+   }
   },
   "793": {
    "casual_text": "Mitochondria have nothing to do with cells killing themselves.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "811": {
    "casual_text": "Mice missing the vitamin C transporter have way more vitamin C in their brain and adrenal glands.",
-   "added": [
-    "ascorbic acid",
-    "membrane transport proteins"
-   ]
+   "added": {
+    "CHV": [
+     "ascorbic acid",
+     "membrane transport proteins"
+    ],
+    "MedlinePlus": [
+     "ascorbic acid"
+    ],
+    "CHV + MedlinePlus": [
+     "ascorbic acid",
+     "membrane transport proteins"
+    ]
+   }
   },
   "820": {
    "casual_text": "Cutting off the front end of RNA makes it easier to find where genes start.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "847": {
    "casual_text": "New TB drugs often can't get deep into the dead tissue inside TB infections.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "medications",
+     "medicines"
+    ],
+    "CHV + MedlinePlus": [
+     "medications",
+     "medicines"
+    ]
+   }
   },
   "960": {
    "casual_text": "Eating a mix of heart-healthy foods every day lowers your chance of dying from heart disease.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "1104": {
    "casual_text": "Stroke patients who were on the newer blood thinners are less likely to die in the hospital than those who were on warfarin.",
-   "added": [
-    "cerebrovascular accident"
-   ]
+   "added": {
+    "CHV": [
+     "cerebrovascular accident"
+    ],
+    "MedlinePlus": [
+     "anticoagulants",
+     "heparin"
+    ],
+    "CHV + MedlinePlus": [
+     "cerebrovascular accident",
+     "anticoagulants",
+     "heparin"
+    ]
+   }
   },
   "1132": {
    "casual_text": "Immune T cells need small clusters of their receptors to switch on.",
-   "added": [
-    "receptor"
-   ]
+   "added": {
+    "CHV": [
+     "receptor"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "receptor"
+    ]
+   }
   },
   "1185": {
    "casual_text": "The US could save up to 750 million dollars if 7% of people waiting for a kidney joined a national kidney swap program.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "1187": {
    "casual_text": "YAP1 and TEAD team up, move into the cell's control center and help turn genes on.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "1199": {
    "casual_text": "The gout drug colchicine only helped the heart because patients were also taking strong cholesterol pills.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "1202": {
    "casual_text": "The middle of the immune cell clumps you get with TB causes inflammation.",
-   "added": [
-    "causality"
-   ]
+   "added": {
+    "CHV": [
+     "causality"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "causality"
+    ]
+   }
   },
   "1204": {
    "casual_text": "Hair stem cells that are resting carry two specific chemical tags on their DNA packaging.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "hematopoietic cell transplantation"
+    ],
+    "CHV + MedlinePlus": [
+     "hematopoietic cell transplantation"
+    ]
+   }
   },
   "1216": {
    "casual_text": "The protein TMEM27 on the surface of insulin-making cells gets cut off in humans.",
-   "added": [
-    "homo sapiens"
-   ]
+   "added": {
+    "CHV": [
+     "homo sapiens"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "homo sapiens"
+    ]
+   }
   },
   "1226": {
    "casual_text": "Losing TET proteins can lead to serious problems like blood cancers.",
-   "added": [
-    "malignant neoplasms"
-   ]
+   "added": {
+    "CHV": [
+     "malignant neoplasms"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "malignant neoplasms"
+    ]
+   }
   },
   "1271": {
    "casual_text": "How badly amyloid disease has hurt the heart can be seen from how deep the damage shows up on a heart MRI scan.",
-   "added": [
-    "scans"
-   ]
+   "added": {
+    "CHV": [
+     "scans"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "scans"
+    ]
+   }
   },
   "1273": {
    "casual_text": "The motor protein Kip3 that slides along the cell's skeleton helps the cell set up properly when it divides.",
-   "added": [
-    "skeletal system"
-   ]
+   "added": {
+    "CHV": [
+     "skeletal system"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "skeletal system"
+    ]
+   }
   },
   "1282": {
    "casual_text": "Using the drug Dapsone for a nasty skin ulcer disease is only based on stories from doctors, not real studies.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "gastric",
+     "peptic"
+    ],
+    "CHV + MedlinePlus": [
+     "gastric",
+     "peptic"
+    ]
+   }
   },
   "1320": {
    "casual_text": "Human brain support cells put into animals can't connect with the animal's own neurons.",
-   "added": [
-    "homo sapiens"
-   ]
+   "added": {
+    "CHV": [
+     "homo sapiens"
+    ],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": [
+     "homo sapiens"
+    ]
+   }
   },
   "1359": {
    "casual_text": "The quit-smoking pill varenicline alone works better after 12 weeks than combining it with nicotine patches or other pills.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [],
+    "CHV + MedlinePlus": []
+   }
   },
   "1368": {
    "casual_text": "Not getting enough vitamin D changes when your baby is born.",
-   "added": []
+   "added": {
+    "CHV": [],
+    "MedlinePlus": [
+     "cholecalciferol"
+    ],
+    "CHV + MedlinePlus": [
+     "cholecalciferol"
+    ]
+   }
   },
   "1370": {
    "casual_text": "Not getting enough vitamin D has nothing to do with how much your baby weighs at birth.",
-   "added": [
-    "parturition"
-   ]
+   "added": {
+    "CHV": [
+     "parturition"
+    ],
+    "MedlinePlus": [
+     "cholecalciferol"
+    ],
+    "CHV + MedlinePlus": [
+     "cholecalciferol",
+     "parturition"
+    ]
+   }
   }
  }
 }
