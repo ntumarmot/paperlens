@@ -1,0 +1,738 @@
+{
+ "original": {
+  "bm25": {
+   "nDCG@10": 0.645,
+   "top1": 29,
+   "top10": 37
+  },
+  "dense": {
+   "nDCG@10": 0.785,
+   "top1": 35,
+   "top10": 45
+  },
+  "hybrid": {
+   "nDCG@10": 0.783,
+   "top1": 35,
+   "top10": 45
+  }
+ },
+ "casual": {
+  "bm25": {
+   "nDCG@10": 0.36,
+   "top1": 13,
+   "top10": 24
+  },
+  "dense": {
+   "nDCG@10": 0.646,
+   "top1": 24,
+   "top10": 40
+  },
+  "hybrid": {
+   "nDCG@10": 0.639,
+   "top1": 24,
+   "top10": 39
+  }
+ },
+ "per_query": {
+  "13": {
+   "original_text": "5% of perinatal mortality is due to low birth weight.",
+   "casual_text": "About 5% of babies who die around birth die because they were born too small.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.333,
+    "hybrid": 0.289
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.301,
+    "hybrid": 0.0
+   }
+  },
+  "249": {
+   "original_text": "Chenodeosycholic acid treatment reduces whole-body energy expenditure.",
+   "casual_text": "Taking the bile acid CDCA makes your body burn fewer calories.",
+   "original": {
+    "bm25": 0.631,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "268": {
+   "original_text": "Cold exposure increases BAT recruitment.",
+   "casual_text": "Being out in the cold makes your body build more of the fat that burns energy.",
+   "original": {
+    "bm25": 0.631,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.631,
+    "hybrid": 0.5
+   }
+  },
+  "274": {
+   "original_text": "Combination nicotine replacement therapies with varenicline or bupropion lead to significantly higher long-term abstinence rates at 52 weeks than varenicline monotherapy.",
+   "casual_text": "Using nicotine patches or gum together with quit-smoking pills helps more people stay off cigarettes for a whole year than varenicline alone.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.356,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "338": {
+   "original_text": "Dexamethasone decreases risk of postoperative bleeding.",
+   "casual_text": "The steroid dexamethasone lowers the chance of bleeding after surgery.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "386": {
+   "original_text": "Errors in peripheral IV drug administration are most common during bolus administration and multiple-step medicine preparations.",
+   "casual_text": "Most mistakes nurses make when giving drugs through an IV happen when they inject it all at once or when the medicine needs several steps to prepare.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "411": {
+   "original_text": "Febrile seizures reduce the threshold for development of epilepsy.",
+   "casual_text": "Kids who have seizures from a high fever are more likely to get epilepsy later.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "431": {
+   "original_text": "FoxO3a activation in neuronal death is mediated by reactive oxygen species (ROS).",
+   "casual_text": "Brain cells die because FoxO3a gets switched on by oxidative stress.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.431,
+    "hybrid": 0.356
+   },
+   "casual": {
+    "bm25": 0.301,
+    "dense": 0.5,
+    "hybrid": 0.5
+   }
+  },
+  "439": {
+   "original_text": "Fz/PCP-dependent Pk localizes to the anterior membrane of neuroectoderm cells during zebrafish neuralation",
+   "casual_text": "In zebrafish embryos, the Pk protein ends up on the front side of the cells that become the nervous system.",
+   "original": {
+    "bm25": 0.333,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.631,
+    "hybrid": 0.631
+   }
+  },
+  "440": {
+   "original_text": "Fz/PCP-dependent Pk localizes to the anterior membrane of notochord cells during zebrafish neuralation.",
+   "casual_text": "In zebrafish embryos, the Pk protein ends up on the front side of the cells that form the early backbone.",
+   "original": {
+    "bm25": 0.315,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "478": {
+   "original_text": "Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune response when there are increased levels of Ca2+ in the cytosol.",
+   "casual_text": "Immune T cells missing the Golli protein tend to become lazy and unresponsive when there is too much calcium inside them.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "502": {
+   "original_text": "Healthcare delivery efficiency in crowded delivery centers is impaired by improving structural, logistical, and interpersonal elements.",
+   "casual_text": "Making crowded maternity hospitals better organized actually makes them less efficient.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "507": {
+   "original_text": "Helminths interfere with immune system control of macrophages activated by IL-4 favor Mycobacterium tuberculosis replication.",
+   "casual_text": "Parasitic worms mess with the immune system and help tuberculosis bacteria grow.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 0.631,
+    "hybrid": 0.631
+   },
+   "casual": {
+    "bm25": 0.315,
+    "dense": 0.5,
+    "hybrid": 0.5
+   }
+  },
+  "508": {
+   "original_text": "Hematopoietic Stem Cell purification reaches purity rate of up to 50%.",
+   "casual_text": "Scientists can only get blood stem cells to about 50% purity.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "513": {
+   "original_text": "High cardiopulmonary fitness causes increased mortality rate.",
+   "casual_text": "Being really fit makes you more likely to die.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.631,
+    "hybrid": 0.631
+   }
+  },
+  "528": {
+   "original_text": "Human T-lymphotropic virus type-I-associated myelopathy / tropical spastic paraparesis (HAM/TSP) patients produce Immunoglobulin G (IgG) antibodies which cross-react with an immunodominant epitope in Tax.",
+   "casual_text": "People with the spinal cord disease caused by the HTLV-1 virus make antibodies that also attack a part of the virus's Tax protein.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.356,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "533": {
+   "original_text": "Hyperfibrinogenemia increases rates of femoropopliteal bypass thrombosis.",
+   "casual_text": "Having too much clotting protein in your blood makes leg artery bypass grafts more likely to clog.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.631,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "552": {
+   "original_text": "IgA plasma cells that are specific for transglutaminase 2 accumulate in the duodenal mucosa on commencement of a gluten-free diet.",
+   "casual_text": "Gut immune cells that react to gluten pile up in the small intestine after celiac patients start a gluten-free diet.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.431,
+    "dense": 0.5,
+    "hybrid": 0.5
+   }
+  },
+  "554": {
+   "original_text": "Immune complex triggered cell death leads to extracellular release of neutrophil protein HMGB1.",
+   "casual_text": "When immune cells die after being triggered by antibody clumps, they release a danger-signal protein called HMGB1.",
+   "original": {
+    "bm25": 0.333,
+    "dense": 0.431,
+    "hybrid": 0.387
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "560": {
+   "original_text": "Immune responses result in the development of inflammatory Th17 cells and anti-inflammatory iTregs.",
+   "casual_text": "The immune system makes both cells that cause inflammation and cells that calm it down.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "593": {
+   "original_text": "Incidence of heart failure decreased by 10% in women since 1979.",
+   "casual_text": "Heart failure has gone down by 10% in women since 1979.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "628": {
+   "original_text": "Infection of human T-cell lymphotropic virus type 1 is most frequent in individuals of African origin.",
+   "casual_text": "The HTLV-1 virus is most common in people of African descent.",
+   "original": {
+    "bm25": 0.356,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "641": {
+   "original_text": "Insomnia can be effectively treated with cognitive behavioral therapy.",
+   "casual_text": "Talk therapy can really help people who can't sleep.",
+   "original": {
+    "bm25": 0.613,
+    "dense": 0.613,
+    "hybrid": 0.79
+   },
+   "casual": {
+    "bm25": 0.307,
+    "dense": 0.307,
+    "hybrid": 0.307
+   }
+  },
+  "644": {
+   "original_text": "Insulin increases risk of severe kidney failure.",
+   "casual_text": "Taking insulin makes your kidneys more likely to fail.",
+   "original": {
+    "bm25": 0.631,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "684": {
+   "original_text": "Lack of clpC does not affect sporulation efficiency in Bacillus subtilis cells.",
+   "casual_text": "Removing the clpC gene from a common soil bacterium doesn't change how well it forms spores.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 0.5,
+    "hybrid": 0.5
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.5,
+    "hybrid": 0.387
+   }
+  },
+  "715": {
+   "original_text": "Low expression of miR7a does represses target genes and exerts a biological function in ovaries.",
+   "casual_text": "Even small amounts of the tiny RNA miR7a can switch off genes and do something in the ovaries.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.333,
+    "hybrid": 0.315
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "718": {
+   "original_text": "Low nucleosome occupancy correlates with low methylation levels across species.",
+   "casual_text": "Across many species, DNA regions that are loosely packed also have fewer chemical tags on them.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "723": {
+   "original_text": "Ly49Q directs the organization of neutrophil migration to inflammation sites by regulating membrane raft functions.",
+   "casual_text": "The protein Ly49Q helps white blood cells find their way to infected or inflamed spots in the body.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.631,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "775": {
+   "original_text": "Mice defective for deoxyribonucleic acid (DNA) polymerase I (polI) reveal increased sensitivity to ionizing radiation (IR).",
+   "casual_text": "Mice missing a DNA-copying enzyme are more easily damaged by radiation.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.356,
+    "hybrid": 0.315
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "793": {
+   "original_text": "Mitochondria are uninvolved in apoptosis.",
+   "casual_text": "Mitochondria have nothing to do with cells killing themselves.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.631,
+    "hybrid": 0.631
+   }
+  },
+  "811": {
+   "original_text": "Mutant mice lacking SVCT2 have greatly increased ascorbic acid levels in both brain and adrenals.",
+   "casual_text": "Mice missing the vitamin C transporter have way more vitamin C in their brain and adrenal glands.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "820": {
+   "original_text": "N-terminal cleavage increases success identifying transcription start sites.",
+   "casual_text": "Cutting off the front end of RNA makes it easier to find where genes start.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.5,
+    "hybrid": 0.5
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "847": {
+   "original_text": "New drugs for tuberculosis often do not penetrate the necrotic portion of a tuberculosis lesion in high concentrations.",
+   "casual_text": "New TB drugs often can't get deep into the dead tissue inside TB infections.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "960": {
+   "original_text": "Polymeal nutrition reduces cardiovascular mortality.",
+   "casual_text": "Eating a mix of heart-healthy foods every day lowers your chance of dying from heart disease.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.431,
+    "hybrid": 0.431
+   }
+  },
+  "1104": {
+   "original_text": "Stroke patients with prior use of direct oral anticoagulants have a lower risk of in-hospital mortality than stroke patients with prior use of warfarin.",
+   "casual_text": "Stroke patients who were on the newer blood thinners are less likely to die in the hospital than those who were on warfarin.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "1132": {
+   "original_text": "TCR/CD3 microdomains are a required to induce the immunologic synapse to activate T cells.",
+   "casual_text": "Immune T cells need small clusters of their receptors to switch on.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.511,
+    "hybrid": 0.441
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 0.92
+   }
+  },
+  "1185": {
+   "original_text": "The US health care system can save up to $750 million if 7% of patients waiting for kidney transplants participate in the optimized national kidney paired donation program.",
+   "casual_text": "The US could save up to 750 million dollars if 7% of people waiting for a kidney joined a national kidney swap program.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 0.631,
+    "hybrid": 0.631
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 0.5,
+    "hybrid": 0.631
+   }
+  },
+  "1187": {
+   "original_text": "The YAP1 and TEAD complex tanslocates into the nucleus where it interacts with transcription factors and DNA-binding proteins that modulate target gene transcription.",
+   "casual_text": "YAP1 and TEAD team up, move into the cell's control center and help turn genes on.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.631,
+    "dense": 0.631,
+    "hybrid": 0.631
+   }
+  },
+  "1199": {
+   "original_text": "The benefits of colchicine were achieved with effective widespread use of secondary prevention strategies such as high-dose statins.",
+   "casual_text": "The gout drug colchicine only helped the heart because patients were also taking strong cholesterol pills.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "1202": {
+   "original_text": "The center of the granuloma in an immune cell induces a pro-inflammatory immune response.",
+   "casual_text": "The middle of the immune cell clumps you get with TB causes inflammation.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "1204": {
+   "original_text": "The combination of H3K4me3 and H3K79me2 is found in quiescent hair follicle stem cells.",
+   "casual_text": "Hair stem cells that are resting carry two specific chemical tags on their DNA packaging.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.387,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "1216": {
+   "original_text": "The extracellular domain of TMEM27 is cleaved in human beta cells.",
+   "casual_text": "The protein TMEM27 on the surface of insulin-making cells gets cut off in humans.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "1226": {
+   "original_text": "The loss of the TET protein functions may have dire biological consequences, such as myeloid cancers.",
+   "casual_text": "Losing TET proteins can lead to serious problems like blood cancers.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0
+   }
+  },
+  "1271": {
+   "original_text": "The severity of cardiac involvement in amyloidosis can be described by the degree of transmurality of late gadolinium enhancement in MRI.",
+   "casual_text": "How badly amyloid disease has hurt the heart can be seen from how deep the damage shows up on a heart MRI scan.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "1273": {
+   "original_text": "The sliding activity of kinesin-8 protein Kip3 promotes bipolar spindle assembly.",
+   "casual_text": "The motor protein Kip3 that slides along the cell's skeleton helps the cell set up properly when it divides.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.631,
+    "dense": 0.5,
+    "hybrid": 0.631
+   }
+  },
+  "1282": {
+   "original_text": "Therapeutic use of the drug Dapsone to treat pyoderma gangrenous is based on anecdotal evidence.",
+   "casual_text": "Using the drug Dapsone for a nasty skin ulcer disease is only based on stories from doctors, not real studies.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 0.5,
+    "hybrid": 0.631
+   }
+  },
+  "1320": {
+   "original_text": "Transplanted human glial progenitor cells are incapable of forming a neural network with host animals' neurons.",
+   "casual_text": "Human brain support cells put into animals can't connect with the animal's own neurons.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 0.631,
+    "hybrid": 0.5
+   }
+  },
+  "1359": {
+   "original_text": "Varenicline monotherapy is more effective after 12 weeks of treatment compared to combination nicotine replacement therapies with varenicline or bupropion.",
+   "casual_text": "The quit-smoking pill varenicline alone works better after 12 weeks than combining it with nicotine patches or other pills.",
+   "original": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 1.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "1368": {
+   "original_text": "Vitamin D deficiency effects the term of delivery.",
+   "casual_text": "Not getting enough vitamin D changes when your baby is born.",
+   "original": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  },
+  "1370": {
+   "original_text": "Vitamin D deficiency is unrelated to birth weight.",
+   "casual_text": "Not getting enough vitamin D has nothing to do with how much your baby weighs at birth.",
+   "original": {
+    "bm25": 0.387,
+    "dense": 1.0,
+    "hybrid": 1.0
+   },
+   "casual": {
+    "bm25": 0.0,
+    "dense": 1.0,
+    "hybrid": 1.0
+   }
+  }
+ }
+}
