@@ -1,0 +1,349 @@
+{
+ "settings": {
+  "pool": 50,
+  "rrf_k": 1,
+  "weights": [
+   1.0,
+   3.0
+  ]
+ },
+ "results": {
+  "casual-50": {
+   "queries": 50,
+   "expanded": 23,
+   "BM25": {
+    "nDCG@10": 0.36,
+    "top1": 13,
+    "top10": 24
+   },
+   "BM25 + CHV": {
+    "nDCG@10": 0.37,
+    "top1": 14,
+    "top10": 24
+   },
+   "Dense (bge-base)": {
+    "nDCG@10": 0.646,
+    "top1": 24,
+    "top10": 40
+   },
+   "Hybrid": {
+    "nDCG@10": 0.639,
+    "top1": 24,
+    "top10": 39
+   },
+   "Hybrid (BM25 + CHV)": {
+    "nDCG@10": 0.639,
+    "top1": 24,
+    "top10": 39
+   }
+  },
+  "original-50": {
+   "queries": 50,
+   "expanded": 22,
+   "BM25": {
+    "nDCG@10": 0.645,
+    "top1": 29,
+    "top10": 37
+   },
+   "BM25 + CHV": {
+    "nDCG@10": 0.632,
+    "top1": 29,
+    "top10": 35
+   },
+   "Dense (bge-base)": {
+    "nDCG@10": 0.785,
+    "top1": 35,
+    "top10": 45
+   },
+   "Hybrid": {
+    "nDCG@10": 0.783,
+    "top1": 35,
+    "top10": 45
+   },
+   "Hybrid (BM25 + CHV)": {
+    "nDCG@10": 0.783,
+    "top1": 35,
+    "top10": 45
+   }
+  },
+  "original-300": {
+   "queries": 300,
+   "expanded": 111,
+   "BM25": {
+    "nDCG@10": 0.647,
+    "top1": 158,
+    "top10": 237
+   },
+   "BM25 + CHV": {
+    "nDCG@10": 0.636,
+    "top1": 155,
+    "top10": 234
+   },
+   "Dense (bge-base)": {
+    "nDCG@10": 0.742,
+    "top1": 186,
+    "top10": 264
+   },
+   "Hybrid": {
+    "nDCG@10": 0.749,
+    "top1": 186,
+    "top10": 268
+   },
+   "Hybrid (BM25 + CHV)": {
+    "nDCG@10": 0.749,
+    "top1": 186,
+    "top10": 268
+   }
+  }
+ },
+ "casual_expansions": {
+  "13": {
+   "casual_text": "About 5% of babies who die around birth die because they were born too small.",
+   "added": [
+    "parturition"
+   ]
+  },
+  "249": {
+   "casual_text": "Taking the bile acid CDCA makes your body burn fewer calories.",
+   "added": [
+    "acids"
+   ]
+  },
+  "268": {
+   "casual_text": "Being out in the cold makes your body build more of the fat that burns energy.",
+   "added": [
+    "vitality"
+   ]
+  },
+  "274": {
+   "casual_text": "Using nicotine patches or gum together with quit-smoking pills helps more people stay off cigarettes for a whole year than varenicline alone.",
+   "added": []
+  },
+  "338": {
+   "casual_text": "The steroid dexamethasone lowers the chance of bleeding after surgery.",
+   "added": [
+    "hemorrhage"
+   ]
+  },
+  "386": {
+   "casual_text": "Most mistakes nurses make when giving drugs through an IV happen when they inject it all at once or when the medicine needs several steps to prepare.",
+   "added": []
+  },
+  "411": {
+   "casual_text": "Kids who have seizures from a high fever are more likely to get epilepsy later.",
+   "added": []
+  },
+  "431": {
+   "casual_text": "Brain cells die because FoxO3a gets switched on by oxidative stress.",
+   "added": []
+  },
+  "439": {
+   "casual_text": "In zebrafish embryos, the Pk protein ends up on the front side of the cells that become the nervous system.",
+   "added": [
+    "embryo"
+   ]
+  },
+  "440": {
+   "casual_text": "In zebrafish embryos, the Pk protein ends up on the front side of the cells that form the early backbone.",
+   "added": [
+    "embryo"
+   ]
+  },
+  "478": {
+   "casual_text": "Immune T cells missing the Golli protein tend to become lazy and unresponsive when there is too much calcium inside them.",
+   "added": []
+  },
+  "502": {
+   "casual_text": "Making crowded maternity hospitals better organized actually makes them less efficient.",
+   "added": []
+  },
+  "507": {
+   "casual_text": "Parasitic worms mess with the immune system and help tuberculosis bacteria grow.",
+   "added": []
+  },
+  "508": {
+   "casual_text": "Scientists can only get blood stem cells to about 50% purity.",
+   "added": []
+  },
+  "513": {
+   "casual_text": "Being really fit makes you more likely to die.",
+   "added": []
+  },
+  "528": {
+   "casual_text": "People with the spinal cord disease caused by the HTLV-1 virus make antibodies that also attack a part of the virus's Tax protein.",
+   "added": [
+    "diseases",
+    "human t-lymphotropic"
+   ]
+  },
+  "533": {
+   "casual_text": "Having too much clotting protein in your blood makes leg artery bypass grafts more likely to clog.",
+   "added": []
+  },
+  "552": {
+   "casual_text": "Gut immune cells that react to gluten pile up in the small intestine after celiac patients start a gluten-free diet.",
+   "added": []
+  },
+  "554": {
+   "casual_text": "When immune cells die after being triggered by antibody clumps, they release a danger-signal protein called HMGB1.",
+   "added": [
+    "antibodies"
+   ]
+  },
+  "560": {
+   "casual_text": "The immune system makes both cells that cause inflammation and cells that calm it down.",
+   "added": [
+    "causality"
+   ]
+  },
+  "593": {
+   "casual_text": "Heart failure has gone down by 10% in women since 1979.",
+   "added": []
+  },
+  "628": {
+   "casual_text": "The HTLV-1 virus is most common in people of African descent.",
+   "added": [
+    "human t-lymphotropic"
+   ]
+  },
+  "641": {
+   "casual_text": "Talk therapy can really help people who can't sleep.",
+   "added": []
+  },
+  "644": {
+   "casual_text": "Taking insulin makes your kidneys more likely to fail.",
+   "added": []
+  },
+  "684": {
+   "casual_text": "Removing the clpC gene from a common soil bacterium doesn't change how well it forms spores.",
+   "added": [
+    "reproduction"
+   ]
+  },
+  "715": {
+   "casual_text": "Even small amounts of the tiny RNA miR7a can switch off genes and do something in the ovaries.",
+   "added": []
+  },
+  "718": {
+   "casual_text": "Across many species, DNA regions that are loosely packed also have fewer chemical tags on them.",
+   "added": [
+    "poly"
+   ]
+  },
+  "723": {
+   "casual_text": "The protein Ly49Q helps white blood cells find their way to infected or inflamed spots in the body.",
+   "added": []
+  },
+  "775": {
+   "casual_text": "Mice missing a DNA-copying enzyme are more easily damaged by radiation.",
+   "added": [
+    "enzymes"
+   ]
+  },
+  "793": {
+   "casual_text": "Mitochondria have nothing to do with cells killing themselves.",
+   "added": []
+  },
+  "811": {
+   "casual_text": "Mice missing the vitamin C transporter have way more vitamin C in their brain and adrenal glands.",
+   "added": [
+    "ascorbic acid",
+    "membrane transport proteins"
+   ]
+  },
+  "820": {
+   "casual_text": "Cutting off the front end of RNA makes it easier to find where genes start.",
+   "added": []
+  },
+  "847": {
+   "casual_text": "New TB drugs often can't get deep into the dead tissue inside TB infections.",
+   "added": []
+  },
+  "960": {
+   "casual_text": "Eating a mix of heart-healthy foods every day lowers your chance of dying from heart disease.",
+   "added": []
+  },
+  "1104": {
+   "casual_text": "Stroke patients who were on the newer blood thinners are less likely to die in the hospital than those who were on warfarin.",
+   "added": [
+    "cerebrovascular accident"
+   ]
+  },
+  "1132": {
+   "casual_text": "Immune T cells need small clusters of their receptors to switch on.",
+   "added": [
+    "receptor"
+   ]
+  },
+  "1185": {
+   "casual_text": "The US could save up to 750 million dollars if 7% of people waiting for a kidney joined a national kidney swap program.",
+   "added": []
+  },
+  "1187": {
+   "casual_text": "YAP1 and TEAD team up, move into the cell's control center and help turn genes on.",
+   "added": []
+  },
+  "1199": {
+   "casual_text": "The gout drug colchicine only helped the heart because patients were also taking strong cholesterol pills.",
+   "added": []
+  },
+  "1202": {
+   "casual_text": "The middle of the immune cell clumps you get with TB causes inflammation.",
+   "added": [
+    "causality"
+   ]
+  },
+  "1204": {
+   "casual_text": "Hair stem cells that are resting carry two specific chemical tags on their DNA packaging.",
+   "added": []
+  },
+  "1216": {
+   "casual_text": "The protein TMEM27 on the surface of insulin-making cells gets cut off in humans.",
+   "added": [
+    "homo sapiens"
+   ]
+  },
+  "1226": {
+   "casual_text": "Losing TET proteins can lead to serious problems like blood cancers.",
+   "added": [
+    "malignant neoplasms"
+   ]
+  },
+  "1271": {
+   "casual_text": "How badly amyloid disease has hurt the heart can be seen from how deep the damage shows up on a heart MRI scan.",
+   "added": [
+    "scans"
+   ]
+  },
+  "1273": {
+   "casual_text": "The motor protein Kip3 that slides along the cell's skeleton helps the cell set up properly when it divides.",
+   "added": [
+    "skeletal system"
+   ]
+  },
+  "1282": {
+   "casual_text": "Using the drug Dapsone for a nasty skin ulcer disease is only based on stories from doctors, not real studies.",
+   "added": []
+  },
+  "1320": {
+   "casual_text": "Human brain support cells put into animals can't connect with the animal's own neurons.",
+   "added": [
+    "homo sapiens"
+   ]
+  },
+  "1359": {
+   "casual_text": "The quit-smoking pill varenicline alone works better after 12 weeks than combining it with nicotine patches or other pills.",
+   "added": []
+  },
+  "1368": {
+   "casual_text": "Not getting enough vitamin D changes when your baby is born.",
+   "added": []
+  },
+  "1370": {
+   "casual_text": "Not getting enough vitamin D has nothing to do with how much your baby weighs at birth.",
+   "added": [
+    "parturition"
+   ]
+  }
+ }
+}

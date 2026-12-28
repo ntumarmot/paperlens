@@ -12,3 +12,6 @@ htmlcov/
 data/scifact/
 data/cache/
 data/openalex_cache.json
+
+# Consumer Health Vocabulary (download with scripts/download_chv.py)
+data/chv/
