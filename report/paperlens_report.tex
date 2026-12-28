@@ -41,7 +41,11 @@ per-query hits shows the two rankers are complementary: 20 claims are found only
 Tuning the fusion on the \emph{training} split ($k{=}1$) and evaluating once on test raises hybrid
 retrieval to nDCG@10 0.653 and Recall@10 0.797, above both single rankers on every metric. Replacing the
 dense model with a stronger retrieval encoder, again selected on the training split, lifts the hybrid to
-nDCG@10 0.749 and Recall@10 0.885. Pseudo-relevance feedback improves recall but hurts early precision. We release the system as a reproducible Streamlit
+nDCG@10 0.749 and Recall@10 0.885. Pseudo-relevance feedback improves recall but hurts early precision.
+Because real claims online are phrased more casually than SciFact's expert-written ones, we also test robustness:
+rewriting 50 claims in lay wording costs BM25 almost half its nDCG@10 but the dense model far less, consumer
+health vocabularies do not recover the loss, and on 1{,}446 real tweets from CheckThat! 2025 the hybrid, without
+retuning, beats both single rankers. We release the system as a reproducible Streamlit
 application backed by an automated test suite.
 \end{abstract}
 
@@ -127,7 +131,7 @@ All rankers index the concatenation of a paper's title and abstract. Our tokeniz
 alphanumeric tokens with the pattern \texttt{[A-Za-z0-9]+([-'][A-Za-z0-9]+)*}. Keeping internal hyphens is a
 deliberate choice for biomedical text, where \texttt{T-cell}, \texttt{IL-6}, or \texttt{Cas9-mediated} carry
 meaning as single units. We do not stem, because stemming conflates gene and protein names that differ by a
-suffix. A 28-word stopword list is applied only for explanations and query expansion, not for BM25 scoring,
+suffix. A 27-word stopword list is applied only for explanations and query expansion, not for BM25 scoring,
 since IDF already discounts frequent words.
 
 \subsection{Lexical Ranker: BM25}
@@ -176,8 +180,11 @@ exactly how the query changed.
 
 \subsection{Explanations and Interface}
 Each result card in the Streamlit interface shows: the title, year, and abstract; the matched query terms with
-their BM25 contributions; the rank and raw score from each ranker; and the ``most relevant sentence'', chosen as
-the abstract sentence with the largest log-scaled overlap with the claim's terms. Optionally, the system queries
+their BM25 contributions (stopwords are left out, so the list only shows informative words); the rank and raw score
+from each ranker; and the ``most relevant sentence'', chosen as the abstract sentence with the largest log-scaled
+overlap with the claim's terms. If no sentence shares a term with the claim, which happens for papers found only by
+the dense ranker, the card says so instead of showing an arbitrary sentence. BM25 does not rank documents with a
+score of zero, so a card without a BM25 rank means that no query term occurs in the paper. Optionally, the system queries
 OpenAlex~\cite{priem2022openalex} for authors, citation counts, and a DOI link. To avoid attaching metadata of
 the wrong paper, a match is accepted only when the normalized title similarity is at least 0.88; results are
 cached locally so the demo also works offline. Figure~\ref{fig:card} shows the information a result card carries
@@ -189,23 +196,25 @@ for a real SciFact claim.
 \textbf{Claim:} \emph{Golli-deficient T-cells prefer to differentiate into an anergic phenotype in the adaptive immune
 response when there are increased levels of Ca$^{2+}$ in the cytosol.}\\[3pt]
 \hrule\vspace{3pt}
-\textbf{Rank 1} \hfill RRF score 0.0296\\
+\textbf{Rank 1} \hfill RRF score 1.559\\
 \textbf{Golli protein negatively regulates store depletion-induced calcium influx in T cells.}\\[2pt]
 \textit{Most relevant sentence:} ``Golli-deficient T cells were hyperproliferative and showed enhanced calcium entry upon
 T cell receptor stimulation.''\\[2pt]
 \textit{Matched terms:} golli-deficient, ca2, \ldots\\[2pt]
-\textit{Ranking details:} BM25 rank 16 (score 16.07) \quad Dense rank 1 (cosine 0.641)
+\textit{Ranking details:} BM25 rank 16 (score 16.07) \quad Dense rank 1 (cosine 0.771)
 \end{minipage}}
-\caption{A result card produced by PaperLens (hybrid with MiniLM and default RRF $k{=}60$, SciFact). The relevant abstract is only 16th for BM25 but first for
-the dense ranker, and RRF ($1/(60{+}16)+1/(60{+}1)$) lifts it to the top. The card exposes all of this to the user.}
+\caption{A result card produced by the released PaperLens configuration (hybrid with \texttt{bge-base}, RRF $k{=}1$,
+weights 1:3, SciFact). The relevant abstract is only 16th for BM25 but first for the dense ranker, and RRF
+($1/(1{+}16)+3/(1{+}1)$) keeps it at the top. The card exposes all of this to the user.}
 \label{fig:card}
 \end{figure}
 
 \subsection{Engineering}
-The code is a Python 3.12 package (about 1{,}500 lines) with a locked dependency file for reproducible installs.
+The code is a Python 3.12 package (about 1{,}400 lines) with a locked dependency file for reproducible installs.
 Scripts download SciFact and pre-build indexes; a 12-document synthetic corpus lets the application start on a
-fresh machine without network access. A suite of 14 automated tests covers dataset validation, BM25 ranking,
-embedding caching, RRF, query expansion, every metric, the OpenAlex client, and end-to-end search.
+fresh machine without network access. A suite of 29 automated tests covers dataset validation, BM25 ranking,
+embedding caching, RRF, query expansion, every metric, the OpenAlex client, the low-relevance warning, and
+end-to-end search.
 
 %--------------------------------------------------------------------------
 \section{System Outcomes}
@@ -224,7 +233,8 @@ than Recall@10.
 \textbf{Protocol.} Unless noted, settings are fixed in advance ($k_1{=}1.5$, $b{=}0.75$, RRF $k{=}60$, equal
 weights, pool size 50, no PRF). Test-set numbers are computed once per configuration; no test-set result was
 used to choose a parameter or a model. All runs use a single Apple-silicon laptop. Sections up to
-\ref{sec:tuning} use the MiniLM dense model; Section~\ref{sec:models} compares stronger models.
+\ref{sec:tuning} use the MiniLM dense model; Section~\ref{sec:models} compares stronger models, and
+Section~\ref{sec:casual} reuses the final configuration without any change.
 
 \subsection{Main Results}
 
@@ -469,10 +479,93 @@ are displayed.
 In the interface, a hybrid query over the full corpus takes a median of 54\,ms with \texttt{bge-base} (45\,ms with
 MiniLM) after the model is loaded; loading the dense model for the first query takes several seconds and is cached
 for the session. Encoding the corpus once takes about 110 seconds with \texttt{bge-base}, against 20 seconds
-with MiniLM, and is done ahead of the demo. We also observed a practical
-weakness during testing: queries on topics outside the corpus (e.g., caffeine and exam performance) still return
-ten results whose RRF scores differ by less than $10^{-3}$, so trivial edits such as adding an apostrophe can reorder
-them. The matched-term display makes such weak matches visible, but the system does not yet abstain.
+with MiniLM, and is done ahead of the demo.
+
+During testing we observed that queries on topics outside the corpus (e.g., caffeine and exam performance) still
+return ten results whose scores barely differ, so trivial edits such as adding an apostrophe can reorder them.
+The system now warns the user in this case. It records the dense cosine similarity of the best-matching paper and,
+when it is below a threshold, shows a notice that the corpus probably contains no relevant paper; the results are
+still listed. The threshold for \texttt{bge-base} is 0.60, chosen on the train split: only 26 of the 809 train claims
+(3.2\%) fall below it, while all 15 off-topic sentences we wrote (education, economics, and similar topics)
+score below 0.59. Users can change the threshold or turn the check off. The check only detects queries outside the
+corpus's scope; it cannot tell whether the top paper is the right one within a biomedical topic.
+
+\subsection{Robustness to Casual Wording}
+\label{sec:casual}
+
+Our motivation is a claim seen online, but SciFact claims are written by experts who reuse the papers' terms.
+We therefore ran three further experiments, all with the final configuration and no retuning.
+
+\textbf{Casual rewrites.} We drew 50 test claims at random and rewrote each in everyday words, keeping its meaning,
+negation, and direction, and keeping the names of specific genes, proteins, and drugs (an online post would still
+name them). For example, \emph{``Insomnia can be effectively treated with cognitive behavioral therapy''} became
+\emph{``Talk therapy can really help people who can't sleep.''} The relevant papers are unchanged.
+
+\begin{table}[t]
+\caption{nDCG@10 on 50 SciFact test claims as written and rewritten in casual wording, with lay-to-professional
+vocabulary expansion of the BM25 query (CHV, MedlinePlus, or both). The hybrid is unchanged by every expansion.}
+\label{tab:casual}
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Method & Original & Casual \\
+\midrule
+BM25                       & 0.645 & 0.360 \\
+BM25 + CHV                 & 0.632 & 0.370 \\
+BM25 + MedlinePlus         & 0.641 & 0.344 \\
+BM25 + both                & 0.628 & 0.354 \\
+Dense, bge-base            & \textbf{0.785} & \textbf{0.646} \\
+Hybrid, bge-base           & 0.783 & 0.639 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:casual} shows that casual wording hurts every method, but very unevenly: BM25 loses 0.285 nDCG@10,
+almost half its score, while the dense model loses 0.139. The hybrid now falls slightly below dense alone,
+because its 1:3 weights were tuned on expert wording and give a quarter of the vote to the weakened BM25.
+(These 50 claims are easier than the test average, so only the change within the table is meaningful.)
+
+\textbf{Vocabulary expansion.} A natural fix for BM25 is to append professional terms to lay phrases, e.g.\
+\emph{heart attack} $\rightarrow$ \emph{myocardial infarction}. We tried the open-access Consumer Health
+Vocabulary~\cite{zeng2006chv}, keeping only unambiguous consumer-preferred names whose professional name has a
+familiarity score below 0.7, and the MedlinePlus health topics~\cite{medlineplus}, adding a topic's other names
+only if they occur in the SciFact papers. All filters were fixed by inspecting expansions of train claims. Neither
+vocabulary, alone or combined, recovers the loss (Table~\ref{tab:casual}), and each slightly hurts BM25 on the
+original wording (on all 300 test claims, 0.647 drops to 0.628--0.636). A few expansions are right
+(\emph{blood thinners} $\rightarrow$ \emph{anticoagulants}, \emph{bleeding} $\rightarrow$ \emph{hemorrhage}),
+but many are wrong in context (\emph{ulcer} $\rightarrow$ \emph{peptic} for a skin disease), and most lay
+paraphrases (\emph{born too small}, \emph{can't sleep}) describe a concept in a whole phrase that no
+dictionary lists. Casual wording calls for sentence-level understanding, which is what the dense model provides.
+
+\textbf{Real tweets.} Our rewrites are not real posts, so we also used CheckThat! 2025 Task~4b~\cite{checkthat2025}:
+each tweet mentions a COVID-19 paper without linking it, and the system must retrieve that paper from 7{,}718
+CORD-19~\cite{wang2020cord19} papers. This is exactly PaperLens's use case. Table~\ref{tab:tweets} reports the
+1{,}446 test tweets with the task's official metric MRR@5.
+
+\begin{table}[t]
+\caption{CheckThat! 2025 Task 4b test split (1{,}446 tweets, one relevant paper each), with the SciFact-selected
+configuration and no retuning. Hits are tweets whose paper is in the top~10.}
+\label{tab:tweets}
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Method & MRR@5 & nDCG@10 & Hits@10 \\
+\midrule
+BM25              & 0.522 & 0.556 & 932 \\
+Dense, bge-base   & 0.526 & 0.564 & 959 \\
+Hybrid, bge-base  & \textbf{0.537} & \textbf{0.582} & \textbf{1{,}012} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The hybrid is the best method on every metric and places the paper in the top~10 for 80 more tweets than BM25.
+Unlike our rewrites, the real tweets do not cripple BM25: 289 of the 1{,}446 tweets (20\%) contain at least 80\%
+of the paper title's words, because people often paste the title or a sentence of the abstract. Real wording is
+thus a mix of copied terms, which BM25 handles, and paraphrase, which the dense model handles, and this is where
+fusion pays off. The results on the 1{,}400 development tweets follow the same pattern (MRR@5 0.636, 0.622, and
+0.639 for BM25, dense, and hybrid).
 
 %--------------------------------------------------------------------------
 \section{Conclusions}
@@ -489,6 +582,8 @@ literature behind scientific claims. Our main findings are:
   \item The dense encoder matters most. With \texttt{bge-base-en-v1.5}, selected on train, dense retrieval alone
         beats BM25, and the tuned hybrid reaches nDCG@10 0.749 and Recall@10 0.885 on test.
   \item Pseudo-relevance feedback trades early precision for recall and should stay optional.
+  \item Casual wording hurts BM25 far more than the dense model, and consumer health vocabularies do not fix it.
+        On real tweets, where people mix copied terms with paraphrase, the hybrid is the best method without retuning.
 \end{itemize}
 
 \textbf{Limitations and future work.} None of the compared encoders was trained specifically on biomedical text;
@@ -496,11 +591,18 @@ a domain model or one fine-tuned on SciFact's train claims may improve further. 
 analyses were run with MiniLM and should be repeated with the final model. A cross-encoder
 re-ranker over the fused top-50 could convert the extra recall into higher precision. The ``most relevant sentence''
 is selected by term overlap and is not a support/refute classifier; adding a verification model in the style of
-SciFact's rationale selection would turn PaperLens from a retrieval tool into a claim-checking assistant. Finally,
-the system should detect when no document is a strong match and say so, rather than always returning ten results.
+SciFact's rationale selection would turn PaperLens from a retrieval tool into a claim-checking assistant. The
+low-relevance warning only detects queries outside the corpus's scope. Finally, the fusion weights were tuned on
+expert wording; for casual queries the dense ranker may deserve more weight, and rewriting the query with a
+language model is a promising alternative to dictionary-based expansion.
 
 %--------------------------------------------------------------------------
 \begin{thebibliography}{10}
+
+\bibitem{checkthat2025}
+CheckThat! Lab at CLEF 2025. 2025.
+\newblock Task 4: Scientific Web Discourse, Subtask 4b: Scientific Claim Source Retrieval.
+\newblock \url{https://checkthat.gitlab.io/clef2025/task4/}.
 
 \bibitem{cormack2009rrf}
 Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B\"uttcher. 2009.
@@ -521,6 +623,11 @@ Vladimir Karpukhin, Barlas O\u{g}uz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey
 Victor Lavrenko and W.~Bruce Croft. 2001.
 \newblock Relevance-Based Language Models.
 \newblock In \emph{Proceedings of SIGIR 2001}. 120--127.
+
+\bibitem{medlineplus}
+National Library of Medicine. 2026.
+\newblock MedlinePlus Health Topics XML (2026-12-26 release).
+\newblock \url{https://medlineplus.gov/xml.html}.
 
 \bibitem{priem2022openalex}
 Jason Priem, Heather Piwowar, and Richard Orr. 2022.
@@ -552,6 +659,11 @@ David Wadden, Shanchuan Lin, Kyle Lo, Lucy~Lu Wang, Madeleine van~Zuylen, Arman 
 \newblock Fact or Fiction: Verifying Scientific Claims.
 \newblock In \emph{Proceedings of EMNLP 2020}. 7534--7550.
 
+\bibitem{wang2020cord19}
+Lucy~Lu Wang, Kyle Lo, Yoganand Chandrasekhar, et~al. 2020.
+\newblock CORD-19: The COVID-19 Open Research Dataset.
+\newblock In \emph{Proceedings of the 1st Workshop on NLP for COVID-19 at ACL 2020}.
+
 \bibitem{wang2022e5}
 Liang Wang, Nan Yang, Xiaolong Huang, Binxing Jiao, Linjun Yang, Daxin Jiang, Rangan Majumder, and Furu Wei. 2022.
 \newblock Text Embeddings by Weakly-Supervised Contrastive Pre-training.
@@ -566,6 +678,11 @@ Wenhui Wang, Furu Wei, Li Dong, Hangbo Bao, Nan Yang, and Ming Zhou. 2020.
 Shitao Xiao, Zheng Liu, Peitian Zhang, and Niklas Muennighoff. 2023.
 \newblock C-Pack: Packaged Resources To Advance General Chinese Embedding.
 \newblock \emph{arXiv preprint arXiv:2309.07597}.
+
+\bibitem{zeng2006chv}
+Qing~T. Zeng and Tony Tse. 2006.
+\newblock Exploring and Developing Consumer Health Vocabularies.
+\newblock \emph{Journal of the American Medical Informatics Association} 13, 1 (2006), 24--29.
 
 \end{thebibliography}
 
