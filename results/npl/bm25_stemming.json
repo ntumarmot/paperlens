@@ -1,0 +1,1155 @@
+{
+  "queries": 93,
+  "bm25": {
+    "queries": 93.0,
+    "Recall@5": 0.1511036938966762,
+    "P@5": 0.41935483870967744,
+    "nDCG@5": 0.46211364737159555,
+    "Recall@10": 0.2200594657687133,
+    "P@10": 0.35268817204301073,
+    "nDCG@10": 0.4282740160384242,
+    "MAP@10": 0.15520220511062544,
+    "MRR@10": 0.6699820788530466
+  },
+  "bm25_prf": {
+    "queries": 93.0,
+    "Recall@5": 0.14391760627909506,
+    "P@5": 0.40860215053763443,
+    "nDCG@5": 0.4407511980603054,
+    "Recall@10": 0.19854157654545684,
+    "P@10": 0.31290322580645163,
+    "nDCG@10": 0.3852245760454987,
+    "MAP@10": 0.1330491028078202,
+    "MRR@10": 0.6167093360641748
+  },
+  "bootstrap_nDCG@10: prf - no_prf": {
+    "difference": -0.04304943999292554,
+    "ci95_low": -0.06754480792802815,
+    "ci95_high": -0.01794273181250526,
+    "p_value": 0.000999900009999
+  },
+  "per_query": [
+    {
+      "query_id": "1",
+      "query": "measurement of dielectric constant of liquids by the use of microwave techniques",
+      "relevant": 19,
+      "bm25_nDCG@10": 0.424926013816671,
+      "prf_nDCG@10": 0.7151857987862356,
+      "prf_terms": [
+        "solutions",
+        "water",
+        "properties"
+      ]
+    },
+    {
+      "query_id": "2",
+      "query": "mathematical analysis and design details of waveguide fed microwave radiations",
+      "relevant": 15,
+      "bm25_nDCG@10": 0.09478836436955078,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "magnetic",
+        "cherenkov",
+        "dipoles"
+      ]
+    },
+    {
+      "query_id": "3",
+      "query": "use of digital computers in the design of band pass filters having given phase and attenuation characteristics",
+      "relevant": 33,
+      "bm25_nDCG@10": 0.31833954895937183,
+      "prf_nDCG@10": 0.43735247915031,
+      "prf_terms": [
+        "linear",
+        "low",
+        "outlined"
+      ]
+    },
+    {
+      "query_id": "4",
+      "query": "systems of data coding for information transfer",
+      "relevant": 5,
+      "bm25_nDCG@10": 0.681457970375187,
+      "prf_nDCG@10": 0.4328368532653788,
+      "prf_terms": [
+        "digital",
+        "cores",
+        "loop"
+      ]
+    },
+    {
+      "query_id": "5",
+      "query": "use of programs in engineering testing of computers",
+      "relevant": 4,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "digital",
+        "cell",
+        "counting"
+      ]
+    },
+    {
+      "query_id": "6",
+      "query": "number representation in binary machines",
+      "relevant": 10,
+      "bm25_nDCG@10": 0.2984900352767555,
+      "prf_nDCG@10": 0.42914113378860647,
+      "prf_terms": [
+        "converted",
+        "digit",
+        "first"
+      ]
+    },
+    {
+      "query_id": "7",
+      "query": "secondary emission of electrons by positive ion bombardment of the cathode",
+      "relevant": 75,
+      "bm25_nDCG@10": 0.5551469705065497,
+      "prf_nDCG@10": 0.6442227883107535,
+      "prf_terms": [
+        "metals",
+        "method",
+        "inert"
+      ]
+    },
+    {
+      "query_id": "8",
+      "query": "measurement of plasma temperatures in arc discharge using shock wave techniques",
+      "relevant": 1,
+      "bm25_nDCG@10": 0.6309297535714575,
+      "prf_nDCG@10": 0.5,
+      "prf_terms": [
+        "microwave",
+        "study",
+        "account"
+      ]
+    },
+    {
+      "query_id": "9",
+      "query": "characteristics of the single electrode discharge in the rare gases at low pressures",
+      "relevant": 2,
+      "bm25_nDCG@10": 0.6131471927654584,
+      "prf_nDCG@10": 0.6131471927654584,
+      "prf_terms": [
+        "air",
+        "frequency",
+        "investigate"
+      ]
+    },
+    {
+      "query_id": "10",
+      "query": "methods of calculating instantaneous power dissipation in reactive circuits",
+      "relevant": 11,
+      "bm25_nDCG@10": 0.18340980524840012,
+      "prf_nDCG@10": 0.2934556883974402,
+      "prf_terms": [
+        "diodes",
+        "damping",
+        "into"
+      ]
+    },
+    {
+      "query_id": "11",
+      "query": "the effect of oxidation on circuit breaker contacts",
+      "relevant": 4,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "coated",
+        "cathodes",
+        "potential"
+      ]
+    },
+    {
+      "query_id": "12",
+      "query": "temperature independent methods for tuning highly stable high frequency oscillators",
+      "relevant": 39,
+      "bm25_nDCG@10": 0.3479118113640809,
+      "prf_nDCG@10": 0.23365080824310533,
+      "prf_terms": [
+        "transistor",
+        "supply",
+        "bridge"
+      ]
+    },
+    {
+      "query_id": "13",
+      "query": "mathematical expressions and graphs for the design of transistorised tuned pass band amplifiers",
+      "relevant": 59,
+      "bm25_nDCG@10": 0.5771493379489847,
+      "prf_nDCG@10": 0.5965377185773227,
+      "prf_terms": [
+        "stages",
+        "butterworth",
+        "curves"
+      ]
+    },
+    {
+      "query_id": "14",
+      "query": "synthesis of filters having high attenuation characteristics using a block diagram approach",
+      "relevant": 56,
+      "bm25_nDCG@10": 0.5181001594748443,
+      "prf_nDCG@10": 0.5330752584449809,
+      "prf_terms": [
+        "design",
+        "procedure",
+        "frequency"
+      ]
+    },
+    {
+      "query_id": "15",
+      "query": "voltage current relationships in networks of nonlinear elements connected in parallel",
+      "relevant": 32,
+      "bm25_nDCG@10": 0.29025978496956456,
+      "prf_nDCG@10": 0.35266373843404347,
+      "prf_terms": [
+        "circuit",
+        "analysis",
+        "given"
+      ]
+    },
+    {
+      "query_id": "16",
+      "query": "methods of approximating the frequency phase relationships for resistive inductive and resistive capacitive circuits",
+      "relevant": 26,
+      "bm25_nDCG@10": 0.28952298823485745,
+      "prf_nDCG@10": 0.22400556151517553,
+      "prf_terms": [
+        "two",
+        "using",
+        "impedance"
+      ]
+    },
+    {
+      "query_id": "17",
+      "query": "observations of rapid fluctuations in the earths magnetic field and their relation to the propagation of hydromagnetic waves in the exosphere",
+      "relevant": 23,
+      "bm25_nDCG@10": 0.7215194105726963,
+      "prf_nDCG@10": 0.47684658870035296,
+      "prf_terms": [
+        "low",
+        "latitudes",
+        "along"
+      ]
+    },
+    {
+      "query_id": "18",
+      "query": "diurnal variations of fluctuations in the earths magnetic field",
+      "relevant": 13,
+      "bm25_nDCG@10": 0.26462022272743835,
+      "prf_nDCG@10": 0.11004588314904008,
+      "prf_terms": [
+        "lunar",
+        "geomagnetic",
+        "horizontal"
+      ]
+    },
+    {
+      "query_id": "19",
+      "query": "spherical harmonic analysis of the earths magnetic field",
+      "relevant": 24,
+      "bm25_nDCG@10": 0.7859162856301583,
+      "prf_nDCG@10": 0.7849818707050382,
+      "prf_terms": [
+        "geomagnetic",
+        "total",
+        "allen"
+      ]
+    },
+    {
+      "query_id": "20",
+      "query": "derivation of the components of the electrical conductivity in the upper atmosphere",
+      "relevant": 23,
+      "bm25_nDCG@10": 0.4690000933206748,
+      "prf_nDCG@10": 0.4537425745411855,
+      "prf_terms": [
+        "variations",
+        "diurnal",
+        "deduced"
+      ]
+    },
+    {
+      "query_id": "21",
+      "query": "the effects of solar flares on the absorption of cosmic radio noise in the ionosphere",
+      "relevant": 50,
+      "bm25_nDCG@10": 0.8454256604216017,
+      "prf_nDCG@10": 0.8579809428223729,
+      "prf_terms": [
+        "during",
+        "july",
+        "low"
+      ]
+    },
+    {
+      "query_id": "22",
+      "query": "determination of the current systems in the upper atmosphere during magnetic storms",
+      "relevant": 65,
+      "bm25_nDCG@10": 0.9305687780632227,
+      "prf_nDCG@10": 0.702728403557943,
+      "prf_terms": [
+        "variation",
+        "diurnal",
+        "disturbances"
+      ]
+    },
+    {
+      "query_id": "23",
+      "query": "observations of the sun during eclipses giving the distribution of sources on the disc in the microwave range",
+      "relevant": 20,
+      "bm25_nDCG@10": 0.6117952373568121,
+      "prf_nDCG@10": 0.6110191504983018,
+      "prf_terms": [
+        "frequencies",
+        "solar",
+        "derived"
+      ]
+    },
+    {
+      "query_id": "24",
+      "query": "observations of the sun using radio interferometers",
+      "relevant": 39,
+      "bm25_nDCG@10": 0.2051166673279436,
+      "prf_nDCG@10": 0.28371255449703187,
+      "prf_terms": [
+        "made",
+        "source",
+        "solar"
+      ]
+    },
+    {
+      "query_id": "25",
+      "query": "equations governing the propagation of electromagnetic and hydromagnetic waves in the solar corona",
+      "relevant": 73,
+      "bm25_nDCG@10": 0.2051166673279436,
+      "prf_nDCG@10": 0.22009176629808017,
+      "prf_terms": [
+        "ionosphere",
+        "radio",
+        "cone"
+      ]
+    },
+    {
+      "query_id": "26",
+      "query": "estimates of the density of ionization and temperature in the solar corona",
+      "relevant": 53,
+      "bm25_nDCG@10": 0.7967610662472991,
+      "prf_nDCG@10": 0.7385567757549498,
+      "prf_terms": [
+        "equating",
+        "collisions",
+        "material"
+      ]
+    },
+    {
+      "query_id": "27",
+      "query": "please send abstracts on the source spectra of lightning discharges",
+      "relevant": 28,
+      "bm25_nDCG@10": 0.3594085870969891,
+      "prf_nDCG@10": 0.3570764765963919,
+      "prf_terms": [
+        "change",
+        "about",
+        "atmospheric"
+      ]
+    },
+    {
+      "query_id": "28",
+      "query": "the effect of small distortions in the surface of a cavity resonator",
+      "relevant": 8,
+      "bm25_nDCG@10": 0.41918605213740834,
+      "prf_nDCG@10": 0.24390331138078206,
+      "prf_terms": [
+        "frequency",
+        "value",
+        "impedance"
+      ]
+    },
+    {
+      "query_id": "29",
+      "query": "the determination of the orbits of individual meteors by radio methods",
+      "relevant": 11,
+      "bm25_nDCG@10": 0.4537425745411855,
+      "prf_nDCG@10": 0.424926013816671,
+      "prf_terms": [
+        "sporadic",
+        "measurement",
+        "discussed"
+      ]
+    },
+    {
+      "query_id": "30",
+      "query": "the determination of ion masses in the ionosphere by the study of back scattered radio waves",
+      "relevant": 7,
+      "bm25_nDCG@10": 0.46067009337728815,
+      "prf_nDCG@10": 0.36159016140841066,
+      "prf_terms": [
+        "field",
+        "magnetic",
+        "discharge"
+      ]
+    },
+    {
+      "query_id": "31",
+      "query": "theoretical studies of the source of high frequency radio waves emitted from the planet jupiter",
+      "relevant": 11,
+      "bm25_nDCG@10": 0.4636440365082036,
+      "prf_nDCG@10": 0.31516255047698366,
+      "prf_terms": [
+        "observation",
+        "radiation",
+        "records"
+      ]
+    },
+    {
+      "query_id": "32",
+      "query": "simultaneous observations of whistlers and lightning discharges",
+      "relevant": 13,
+      "bm25_nDCG@10": 0.6994739030813919,
+      "prf_nDCG@10": 0.7125523635307982,
+      "prf_terms": [
+        "show",
+        "multiple",
+        "producing"
+      ]
+    },
+    {
+      "query_id": "33",
+      "query": "variations in the height of reflection of low or very low frequency radio waves in the period before ground sunrise",
+      "relevant": 8,
+      "bm25_nDCG@10": 0.17399493535254396,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "during",
+        "absorption",
+        "activity"
+      ]
+    },
+    {
+      "query_id": "34",
+      "query": "the use of ionospheric cross modulation in the determination of ionospheric electron densities and collision frequencies",
+      "relevant": 9,
+      "bm25_nDCG@10": 0.2350455494144854,
+      "prf_nDCG@10": 0.09092803061897885,
+      "prf_terms": [
+        "plasma",
+        "method",
+        "detailed"
+      ]
+    },
+    {
+      "query_id": "35",
+      "query": "measurements of ionospheric drifts near the equator",
+      "relevant": 30,
+      "bm25_nDCG@10": 0.6086182388744239,
+      "prf_nDCG@10": 0.6300426811446146,
+      "prf_terms": [
+        "layer",
+        "about",
+        "magnetic"
+      ]
+    },
+    {
+      "query_id": "36",
+      "query": "the use of analogue computers in upper atmosphere theory",
+      "relevant": 8,
+      "bm25_nDCG@10": 0.09785159463516042,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "described",
+        "height",
+        "multiplier"
+      ]
+    },
+    {
+      "query_id": "37",
+      "query": "the use of lunar radio reflections in investigations of the nature of the moons surface",
+      "relevant": 25,
+      "bm25_nDCG@10": 0.8357804136936718,
+      "prf_nDCG@10": 0.7819835854675755,
+      "prf_terms": [
+        "can",
+        "statistical",
+        "correlation"
+      ]
+    },
+    {
+      "query_id": "38",
+      "query": "what references on comparison between ground level and high altitude balloon cosmic ray results",
+      "relevant": 12,
+      "bm25_nDCG@10": 0.5232512984721256,
+      "prf_nDCG@10": 0.5075394027672818,
+      "prf_terms": [
+        "particle",
+        "measurements",
+        "compared"
+      ]
+    },
+    {
+      "query_id": "39",
+      "query": "what references on model experiments in aurora",
+      "relevant": 5,
+      "bm25_nDCG@10": 0.5531464700081437,
+      "prf_nDCG@10": 0.6661998717660157,
+      "prf_terms": [
+        "theory",
+        "magnetic",
+        "discharge"
+      ]
+    },
+    {
+      "query_id": "40",
+      "query": "what references on integral spectrum of primary cosmic rays",
+      "relevant": 29,
+      "bm25_nDCG@10": 0.6339753813071974,
+      "prf_nDCG@10": 0.4521472607752954,
+      "prf_terms": [
+        "intensity",
+        "variation",
+        "flares"
+      ]
+    },
+    {
+      "query_id": "41",
+      "query": "ferromagnetic techniques for computer stores",
+      "relevant": 84,
+      "bm25_nDCG@10": 0.2866919347890071,
+      "prf_nDCG@10": 0.21222636597291458,
+      "prf_terms": [
+        "control",
+        "electronic",
+        "function"
+      ]
+    },
+    {
+      "query_id": "42",
+      "query": "solution of differential equations by computer",
+      "relevant": 36,
+      "bm25_nDCG@10": 0.9216017310213246,
+      "prf_nDCG@10": 0.9266360779006398,
+      "prf_terms": [
+        "analogue",
+        "electronic",
+        "application"
+      ]
+    },
+    {
+      "query_id": "43",
+      "query": "efficiency of digital computers versus analogue computers in the solution of boundary value problems",
+      "relevant": 7,
+      "bm25_nDCG@10": 0.6494328041632134,
+      "prf_nDCG@10": 0.652553596282728,
+      "prf_terms": [
+        "compared",
+        "differential",
+        "operation"
+      ]
+    },
+    {
+      "query_id": "44",
+      "query": "methods of error checking in digital computers",
+      "relevant": 8,
+      "bm25_nDCG@10": 0.7022199783726598,
+      "prf_nDCG@10": 0.647939623894138,
+      "prf_terms": [
+        "electronic",
+        "operation",
+        "unit"
+      ]
+    },
+    {
+      "query_id": "45",
+      "query": "methods of producing minimal nets given a logical function in canonical form",
+      "relevant": 5,
+      "bm25_nDCG@10": 0.6739577727076379,
+      "prf_nDCG@10": 0.5296347172140421,
+      "prf_terms": [
+        "circuits",
+        "theory",
+        "components"
+      ]
+    },
+    {
+      "query_id": "46",
+      "query": "arithmetic units as required in a digital computer including shift registers serial and parallel adder",
+      "relevant": 47,
+      "bm25_nDCG@10": 1.0,
+      "prf_nDCG@10": 1.0,
+      "prf_terms": [
+        "circuits",
+        "application",
+        "operation"
+      ]
+    },
+    {
+      "query_id": "47",
+      "query": "information on the design of low drift transistor amplifiers",
+      "relevant": 32,
+      "bm25_nDCG@10": 0.43780685607566444,
+      "prf_nDCG@10": 0.43780685607566444,
+      "prf_terms": [
+        "about",
+        "accurate",
+        "any"
+      ]
+    },
+    {
+      "query_id": "48",
+      "query": "information on high current transistor switches",
+      "relevant": 3,
+      "bm25_nDCG@10": 0.6713860725233041,
+      "prf_nDCG@10": 0.39106560501896365,
+      "prf_terms": [
+        "speed",
+        "applications",
+        "described"
+      ]
+    },
+    {
+      "query_id": "49",
+      "query": "information on design of time division multiplexing circuits",
+      "relevant": 7,
+      "bm25_nDCG@10": 0.6724559848537955,
+      "prf_nDCG@10": 0.5857421563596759,
+      "prf_terms": [
+        "pulse",
+        "contact",
+        "transistor"
+      ]
+    },
+    {
+      "query_id": "50",
+      "query": "details of available low voltage capacitors",
+      "relevant": 1,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "variable",
+        "given",
+        "ferrite"
+      ]
+    },
+    {
+      "query_id": "51",
+      "query": "design of direct coupled flip flops to function with the maximum variations in the values of the circuit components",
+      "relevant": 16,
+      "bm25_nDCG@10": 0.5884674004369673,
+      "prf_nDCG@10": 0.40995091484653445,
+      "prf_terms": [
+        "cathode",
+        "described",
+        "procedure"
+      ]
+    },
+    {
+      "query_id": "52",
+      "query": "please supply information on the performance of typical magnetic film memory systems with circuit diagrams",
+      "relevant": 25,
+      "bm25_nDCG@10": 0.5431008121547419,
+      "prf_nDCG@10": 0.20827328063201608,
+      "prf_terms": [
+        "drum",
+        "storage",
+        "signals"
+      ]
+    },
+    {
+      "query_id": "53",
+      "query": "i would like details of the work which has been done to extend the frequency range of magnetic amplifiers",
+      "relevant": 17,
+      "bm25_nDCG@10": 0.07839826897867533,
+      "prf_nDCG@10": 0.17993148201117176,
+      "prf_terms": [
+        "electrical",
+        "include",
+        "output"
+      ]
+    },
+    {
+      "query_id": "54",
+      "query": "i would like information on the range of static relays suitable for use at high switching rates",
+      "relevant": 10,
+      "bm25_nDCG@10": 0.5067837010870873,
+      "prf_nDCG@10": 0.3633412872595719,
+      "prf_terms": [
+        "circuit",
+        "systems",
+        "algebraic"
+      ]
+    },
+    {
+      "query_id": "55",
+      "query": "i am interested in circuitry capable of generating extremely narrow pulses",
+      "relevant": 13,
+      "bm25_nDCG@10": 0.41528076708874123,
+      "prf_nDCG@10": 0.31204907722178066,
+      "prf_terms": [
+        "described",
+        "rise",
+        "which"
+      ]
+    },
+    {
+      "query_id": "56",
+      "query": "please supply information on the theory and use of parametric amplifiers",
+      "relevant": 39,
+      "bm25_nDCG@10": 0.6117748521784964,
+      "prf_nDCG@10": 0.3589542101716347,
+      "prf_terms": [
+        "discussed",
+        "experimental",
+        "given"
+      ]
+    },
+    {
+      "query_id": "57",
+      "query": "the synthesis of networks with given sampled data transfer functions",
+      "relevant": 10,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "terminal",
+        "method",
+        "paralleled"
+      ]
+    },
+    {
+      "query_id": "58",
+      "query": "the theory of stability in relation to control systems with relay elements",
+      "relevant": 10,
+      "bm25_nDCG@10": 0.06943122193677727,
+      "prf_nDCG@10": 0.3187939258847263,
+      "prf_terms": [
+        "frequency",
+        "servomechanism",
+        "feedback"
+      ]
+    },
+    {
+      "query_id": "59",
+      "query": "the use of digital computers to obtain power spectral analysis of numerical data",
+      "relevant": 1,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "control",
+        "system",
+        "smoothing"
+      ]
+    },
+    {
+      "query_id": "60",
+      "query": "printed circuit design for a random pulse generator of low frequency",
+      "relevant": 3,
+      "bm25_nDCG@10": 0.5307212739772434,
+      "prf_nDCG@10": 0.4367467095119258,
+      "prf_terms": [
+        "using",
+        "transistor",
+        "producing"
+      ]
+    },
+    {
+      "query_id": "61",
+      "query": "references on electric field theories of the aurora",
+      "relevant": 42,
+      "bm25_nDCG@10": 0.6691255538181726,
+      "prf_nDCG@10": 0.42838543210841196,
+      "prf_terms": [
+        "developed",
+        "magnetic",
+        "account"
+      ]
+    },
+    {
+      "query_id": "62",
+      "query": "fast transistor counters",
+      "relevant": 21,
+      "bm25_nDCG@10": 0.7065632165480471,
+      "prf_nDCG@10": 0.7155506487682609,
+      "prf_terms": [
+        "time",
+        "described",
+        "binary"
+      ]
+    },
+    {
+      "query_id": "63",
+      "query": "low pass lattice filters",
+      "relevant": 30,
+      "bm25_nDCG@10": 0.7695261902392828,
+      "prf_nDCG@10": 0.6371523797895855,
+      "prf_terms": [
+        "high",
+        "response",
+        "symmetrical"
+      ]
+    },
+    {
+      "query_id": "64",
+      "query": "similarities between the diffraction theory of electromagnetic waves and that of electron streams",
+      "relevant": 22,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.08514311764162098,
+      "prf_terms": [
+        "edges",
+        "equations",
+        "parallel"
+      ]
+    },
+    {
+      "query_id": "65",
+      "query": "the use of complex variables in the theory of communication networks",
+      "relevant": 4,
+      "bm25_nDCG@10": 0.6366824387328317,
+      "prf_nDCG@10": 0.5855700749881525,
+      "prf_terms": [
+        "frequencies",
+        "application",
+        "equations"
+      ]
+    },
+    {
+      "query_id": "66",
+      "query": "the behaviour of a beam of charged particles in the presence of plane conductors",
+      "relevant": 8,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "can",
+        "modulated",
+        "distribution"
+      ]
+    },
+    {
+      "query_id": "67",
+      "query": "predicting the paths of electrons moving in a varying magnetic field",
+      "relevant": 27,
+      "bm25_nDCG@10": 0.23758350840568812,
+      "prf_nDCG@10": 0.07336392209936005,
+      "prf_terms": [
+        "electric",
+        "breakdown",
+        "drift"
+      ]
+    },
+    {
+      "query_id": "68",
+      "query": "active constant voltage transformer for signal distribution",
+      "relevant": 33,
+      "bm25_nDCG@10": 0.4440973278132557,
+      "prf_nDCG@10": 0.6325414799409711,
+      "prf_terms": [
+        "cable",
+        "circuit",
+        "generator"
+      ]
+    },
+    {
+      "query_id": "69",
+      "query": "active audio frequency filter with variable cut off slope",
+      "relevant": 14,
+      "bm25_nDCG@10": 0.40995091484653445,
+      "prf_nDCG@10": 0.522495596791931,
+      "prf_terms": [
+        "octave",
+        "pass",
+        "continuously"
+      ]
+    },
+    {
+      "query_id": "70",
+      "query": "variable ultra high frequency attenuators",
+      "relevant": 5,
+      "bm25_nDCG@10": 0.14606834984270645,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "characteristic",
+        "amplifier",
+        "response"
+      ]
+    },
+    {
+      "query_id": "71",
+      "query": "faulty operation of feedback time bases",
+      "relevant": 21,
+      "bm25_nDCG@10": 0.48571574856977245,
+      "prf_nDCG@10": 0.49828993591603105,
+      "prf_terms": [
+        "circuits",
+        "linearity",
+        "may"
+      ]
+    },
+    {
+      "query_id": "72",
+      "query": "variable capacitance amplifiers",
+      "relevant": 32,
+      "bm25_nDCG@10": 0.7353797772725617,
+      "prf_nDCG@10": 0.8579809428223729,
+      "prf_terms": [
+        "parametric",
+        "noise",
+        "diodes"
+      ]
+    },
+    {
+      "query_id": "73",
+      "query": "transistor sweep generators",
+      "relevant": 18,
+      "bm25_nDCG@10": 0.7058075148678525,
+      "prf_nDCG@10": 0.5423640154200348,
+      "prf_terms": [
+        "described",
+        "circuits",
+        "applications"
+      ]
+    },
+    {
+      "query_id": "74",
+      "query": "advantages of parametric amplifiers",
+      "relevant": 32,
+      "bm25_nDCG@10": 0.5965377185773227,
+      "prf_nDCG@10": 0.4690000933206748,
+      "prf_terms": [
+        "low",
+        "noise",
+        "diode"
+      ]
+    },
+    {
+      "query_id": "75",
+      "query": "optimising linear networks",
+      "relevant": 66,
+      "bm25_nDCG@10": 1.0,
+      "prf_nDCG@10": 0.7917267193679838,
+      "prf_terms": [
+        "analysis",
+        "passive",
+        "theorem"
+      ]
+    },
+    {
+      "query_id": "76",
+      "query": "transistor phase splitting circuits",
+      "relevant": 9,
+      "bm25_nDCG@10": 0.33996862056246635,
+      "prf_nDCG@10": 0.14829723057014912,
+      "prf_terms": [
+        "output",
+        "stage",
+        "analysis"
+      ]
+    },
+    {
+      "query_id": "77",
+      "query": "please supply information pertinent to the use of surface pretreatment to prevent secondary emission effects in valves",
+      "relevant": 24,
+      "bm25_nDCG@10": 0.4920062203073637,
+      "prf_nDCG@10": 0.586892471849393,
+      "prf_terms": [
+        "electron",
+        "metals",
+        "energies"
+      ]
+    },
+    {
+      "query_id": "78",
+      "query": "i wish to have data about the design of mechanical band pass filters for good pass characteristics",
+      "relevant": 25,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.07839826897867533,
+      "prf_terms": [
+        "element",
+        "given",
+        "gaussian"
+      ]
+    },
+    {
+      "query_id": "79",
+      "query": "mechanisms whereby transmission at high frequencies is affected by weather and time of day",
+      "relevant": 29,
+      "bm25_nDCG@10": 0.23047380976071707,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "method",
+        "synthesis",
+        "data"
+      ]
+    },
+    {
+      "query_id": "80",
+      "query": "could you please give me articles about the possibilities of getting rectification using metallic devices",
+      "relevant": 13,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "pulse",
+        "very",
+        "bibliography"
+      ]
+    },
+    {
+      "query_id": "81",
+      "query": "i wish to calculate the inductance and loss in coils made using printed circuit or other miniaturization ideas. a suitable article please",
+      "relevant": 4,
+      "bm25_nDCG@10": 0.3903800499921017,
+      "prf_nDCG@10": 0.19519002499605084,
+      "prf_terms": [
+        "described",
+        "low",
+        "metal"
+      ]
+    },
+    {
+      "query_id": "82",
+      "query": "analysis of nonlinear systems using phase plane techniques",
+      "relevant": 22,
+      "bm25_nDCG@10": 0.4818998405251556,
+      "prf_nDCG@10": 0.29727159644205703,
+      "prf_terms": [
+        "method",
+        "oscillator",
+        "account"
+      ]
+    },
+    {
+      "query_id": "83",
+      "query": "miniature low noise high gain high impedance amplifiers",
+      "relevant": 26,
+      "bm25_nDCG@10": 0.41939799988819815,
+      "prf_nDCG@10": 0.3647442587311445,
+      "prf_terms": [
+        "valve",
+        "transistor",
+        "advantages"
+      ]
+    },
+    {
+      "query_id": "84",
+      "query": "control characteristics of sampling servo systems",
+      "relevant": 23,
+      "bm25_nDCG@10": 0.6172839611614818,
+      "prf_nDCG@10": 0.6722390270733756,
+      "prf_terms": [
+        "application",
+        "function",
+        "its"
+      ]
+    },
+    {
+      "query_id": "85",
+      "query": "power spectral density distribution obtained using analogue techniques",
+      "relevant": 8,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "plasma",
+        "electron",
+        "low"
+      ]
+    },
+    {
+      "query_id": "86",
+      "query": "high stability high input impedance transistorised analogue amplifier",
+      "relevant": 20,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.08514311764162098,
+      "prf_terms": [
+        "circuit",
+        "discussed",
+        "collector"
+      ]
+    },
+    {
+      "query_id": "87",
+      "query": "electronic specific heat of a superconductor showing a discontinuity at the superconducting critical temperature",
+      "relevant": 7,
+      "bm25_nDCG@10": 0.3576223542196109,
+      "prf_nDCG@10": 0.31086582344538494,
+      "prf_terms": [
+        "used",
+        "current",
+        "films"
+      ]
+    },
+    {
+      "query_id": "88",
+      "query": "an abstract on the field distribution surrounding a charged thin circular disc resting on an infinite dielectric slab",
+      "relevant": 10,
+      "bm25_nDCG@10": 0.16421958630632802,
+      "prf_nDCG@10": 0.06625422345438903,
+      "prf_terms": [
+        "aperture",
+        "plasma",
+        "can"
+      ]
+    },
+    {
+      "query_id": "89",
+      "query": "tunnel diode construction and its electrical characteristics explained",
+      "relevant": 12,
+      "bm25_nDCG@10": 0.0,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "described",
+        "technique",
+        "conversion"
+      ]
+    },
+    {
+      "query_id": "90",
+      "query": "electronic density of states at the surface of a semiconductor compared with that at depth",
+      "relevant": 29,
+      "bm25_nDCG@10": 0.21222636597291458,
+      "prf_nDCG@10": 0.2532954041105318,
+      "prf_terms": [
+        "emission",
+        "impedance",
+        "impurity"
+      ]
+    },
+    {
+      "query_id": "91",
+      "query": "resistivity of metallic thin films related to surface roughness",
+      "relevant": 35,
+      "bm25_nDCG@10": 0.6758704024811182,
+      "prf_nDCG@10": 0.7421246259355072,
+      "prf_terms": [
+        "theory",
+        "semiconductor",
+        "between"
+      ]
+    },
+    {
+      "query_id": "92",
+      "query": "the phenomenon of radiation caused by charged particles moving in varying electric and magnetic fields",
+      "relevant": 14,
+      "bm25_nDCG@10": 0.20483424751859086,
+      "prf_nDCG@10": 0.424926013816671,
+      "prf_terms": [
+        "waves",
+        "plasma",
+        "electron"
+      ]
+    },
+    {
+      "query_id": "93",
+      "query": "high frequency oscillators using transistors theoretical treatment and practical circuit details",
+      "relevant": 46,
+      "bm25_nDCG@10": 0.1635413866202963,
+      "prf_nDCG@10": 0.0,
+      "prf_terms": [
+        "given",
+        "amplifiers",
+        "amplitude"
+      ]
+    }
+  ],
+  "bootstrap_nDCG@10: stemming - no_stemming": {
+    "difference": 0.07402072792168117,
+    "ci95_low": 0.03937016346827541,
+    "ci95_high": 0.108641298353734,
+    "p_value": 9.999000099990002e-05
+  }
+}
