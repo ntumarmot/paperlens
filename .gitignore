@@ -18,3 +18,6 @@ data/chv/
 
 # MedlinePlus health topics (download with scripts/download_medlineplus.py)
 data/medlineplus/
+
+# CheckThat! 2025 Task 4b (download with scripts/download_checkthat.py)
+data/checkthat4b/
