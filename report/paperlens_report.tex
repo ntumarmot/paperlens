@@ -58,7 +58,8 @@ Because real claims online are phrased more casually than SciFact's expert-writt
 rewriting 50 claims in lay wording costs BM25 almost half its nDCG@10 but the dense model far less, consumer
 health vocabularies do not recover the loss, and on 1{,}446 real tweets from CheckThat! 2025 the hybrid, without
 retuning, beats both single rankers. We release the system as a reproducible Streamlit
-application backed by an automated test suite.
+application backed by an automated test suite. Code and data scripts are available at
+\url{https://github.com/ntumarmot/paperlens}.
 \end{abstract}
 
 \ccsdesc[500]{Information systems~Retrieval models and ranking}
@@ -601,6 +602,8 @@ literature behind scientific claims. Our main findings are:
   \item Casual wording hurts BM25 far more than the dense model, and consumer health vocabularies do not fix it.
         On real tweets, where people mix copied terms with paraphrase, the hybrid is the best method without retuning.
 \end{itemize}
+
+All code, experiment scripts and results are available at \url{https://github.com/ntumarmot/paperlens}.
 
 \textbf{Limitations and future work.} None of the compared encoders was trained specifically on biomedical text;
 a domain model or one fine-tuned on SciFact's train claims may improve further. Our complementarity and PRF
