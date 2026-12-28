@@ -1,5 +1,5 @@
 % PaperLens term project report (ACM sigconf). Compile with: latexmk -xelatex paperlens_report.tex
-\documentclass[sigconf,nonacm]{acmart}
+\documentclass[sigconf]{acmart}
 
 \usepackage{xeCJK}
 \setCJKmainfont{Heiti TC}
@@ -8,10 +8,18 @@
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning,arrows.meta,fit}
 
-\settopmatter{printacmref=false}
+% Front-matter blocks of the course's ACM template (copyright block, ACM Reference
+% Format). This is a course report, so there is no DOI or ISBN.
+\setcopyright{rightsretained}
+\copyrightyear{2026}
+\acmYear{2026}
+\acmConference[Text Mining '26]{Introduction to Text Mining, Term Project}{December 2026}{Taipei, Taiwan}
+\acmBooktitle{Introduction to Text Mining, Term Project (Text Mining '26), December 2026, Taipei, Taiwan}
+\acmDOI{}
+\acmISBN{}
+\acmPrice{}
+\settopmatter{printacmref=true}
 \emergencystretch=1.5em
-\renewcommand\footnotetextcopyrightpermission[1]{}
-\pagestyle{plain}
 
 \begin{document}
 
@@ -19,13 +27,17 @@
 \subtitle{Introduction to Text Mining --- Term Project Report, Group 18}
 
 \author{黃元翔}
-\affiliation{\institution{National Taiwan University}\city{B12705011}\country{}}
+\affiliation{\department{Department of Information Management}\institution{National Taiwan University}\position{B12705011}\city{Taipei}\country{Taiwan}}
+\email{b12705011@ntu.edu.tw}
 \author{陳以倫}
-\affiliation{\institution{National Taiwan University}\city{B12705057}\country{}}
+\affiliation{\department{Department of Information Management}\institution{National Taiwan University}\position{B12705057}\city{Taipei}\country{Taiwan}}
+\email{b12705057@ntu.edu.tw}
 \author{王灝融}
-\affiliation{\institution{National Taiwan University}\city{R15725045}\country{}}
+\affiliation{\department{Graduate Institute of Information Management}\institution{National Taiwan University}\position{R15725045}\city{Taipei}\country{Taiwan}}
+\email{r15725045@ntu.edu.tw}
 \author{劉家齊}
-\affiliation{\institution{National Taiwan University}\city{B10801025}\country{}}
+\affiliation{\department{Department of Public Health}\institution{National Taiwan University}\position{B10801025}\city{Taipei}\country{Taiwan}}
+\email{b10801025@ntu.edu.tw}
 
 \renewcommand{\shortauthors}{Group 18}
 
@@ -48,6 +60,10 @@ health vocabularies do not recover the loss, and on 1{,}446 real tweets from Che
 retuning, beats both single rankers. We release the system as a reproducible Streamlit
 application backed by an automated test suite.
 \end{abstract}
+
+\ccsdesc[500]{Information systems~Retrieval models and ranking}
+\ccsdesc[300]{Information systems~Evaluation of retrieval results}
+\ccsdesc[100]{Computing methodologies~Natural language processing}
 
 \keywords{information retrieval, BM25, dense retrieval, reciprocal rank fusion, scientific claims, SciFact}
 
@@ -595,6 +611,12 @@ SciFact's rationale selection would turn PaperLens from a retrieval tool into a 
 low-relevance warning only detects queries outside the corpus's scope. Finally, the fusion weights were tuned on
 expert wording; for casual queries the dense ranker may deserve more weight, and rewriting the query with a
 language model is a promising alternative to dictionary-based expansion.
+
+\begin{acks}
+We thank the instructor and teaching assistants of Introduction to Text Mining for their guidance. We also thank
+the creators of SciFact, BEIR, the CheckThat! 2025 Lab, the Consumer Health Vocabulary, MedlinePlus, and OpenAlex
+for making their data openly available.
+\end{acks}
 
 %--------------------------------------------------------------------------
 \begin{thebibliography}{10}
