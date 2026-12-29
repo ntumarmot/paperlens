@@ -465,8 +465,14 @@ newer model beats BM25 on its own, and \texttt{bge-base} improves dense nDCG@10 
 With a strong dense ranker the selected weights shift towards it ($w{=}3$), yet hybrid still beats dense alone on
 train for every model, so BM25 continues to add value. The gain from
 fusion shrinks, however: $+0.007$ nDCG@10 over dense alone for \texttt{bge-base}, compared with $+0.109$ for MiniLM.
-Table~\ref{tab:final} reports all metrics for the final configuration, which is the default of the released system.
-It is the best method on every metric and improves nDCG@10 by 0.102 and Recall@10 by 0.114 over BM25.
+
+\textbf{Why the newer encoders are better.} Size explains only part of the gap. MiniLM has 6 layers, 384-dimensional
+vectors and about 22M parameters; \texttt{bge-small} keeps the vector size but has 12 layers (about 33M), and
+\texttt{bge-base} has 12 layers and 768 dimensions (about 110M). The similarly sized \texttt{bge-small} already
+lifts test dense nDCG@10 from 0.545 to 0.706; the much larger \texttt{bge-base} adds only 0.036. Most of the gain
+thus comes from training: MiniLM was fine-tuned on question--answer pairs, whereas BGE is pre-trained for retrieval,
+trained contrastively on large-scale text pairs and fine-tuned with mined hard negatives~\cite{xiao2023cpack}
+(training details as reported by the authors; not verified by us).
 
 \subsection{Effect of Query Expansion}
 
