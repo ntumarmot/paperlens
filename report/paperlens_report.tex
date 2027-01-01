@@ -229,7 +229,7 @@ weights 1:3, SciFact). The relevant abstract is only 16th for BM25 but first for
 \subsection{Engineering}
 The code is a Python 3.12 package (about 1{,}400 lines) with a locked dependency file for reproducible installs.
 Scripts download SciFact and pre-build indexes; a 12-document synthetic corpus lets the application start on a
-fresh machine without network access. A suite of 29 automated tests covers dataset validation, BM25 ranking,
+fresh machine without network access. A suite of 34 automated tests covers dataset validation, BM25 ranking,
 embedding caching, RRF, query expansion, every metric, the OpenAlex client, the low-relevance warning, and
 end-to-end search.
 
@@ -251,7 +251,7 @@ than Recall@10.
 weights, pool size 50, no PRF). Test-set numbers are computed once per configuration; no test-set result was
 used to choose a parameter or a model. All runs use a single Apple-silicon laptop. Sections up to
 \ref{sec:tuning} use the MiniLM dense model; Section~\ref{sec:models} compares stronger models, and
-Section~\ref{sec:casual} reuses the final configuration without any change.
+Sections~\ref{sec:casual} and~\ref{sec:threshold} start from the final configuration.
 
 \subsection{Main Results}
 
@@ -590,6 +590,54 @@ thus a mix of copied terms, which BM25 handles, and paraphrase, which the dense 
 fusion pays off. The results on the 1{,}400 development tweets follow the same pattern (MRR@5 0.636, 0.622, and
 0.639 for BM25, dense, and hybrid).
 
+\subsection{Does a Score Threshold Before Fusion Help?}
+\label{sec:threshold}
+
+RRF uses only ranks, so a paper with a low score still gets a vote. We tested whether each ranker's papers should
+first have to pass a score threshold. We compared three rules. \emph{Every paper}: a ranker votes for a paper only if
+its score passes that ranker's threshold. \emph{One-ranker papers}: only papers found by a single ranker must pass.
+\emph{Whole query}: a ranker is ignored when its best score is too low. Thresholds were set separately for BM25
+and the dense model, either relative to the query's top score or as absolute values. We tried 990 combinations of
+thresholds, rules, and treatments of rejected papers (removed or moved to the end). Thresholds were chosen on SciFact
+train by nDCG@10; all other data were only used for evaluation.
+
+Besides the data above, we used NPL~\cite{vaswani1970npl}, a collection of 11{,}429 physics and electrical engineering
+abstracts with 93 queries, to see whether the findings hold outside biomedicine.
+
+\begin{table}[t]
+\caption{nDCG@10 of the final hybrid without a threshold, and the change when papers below a train-selected threshold
+are removed. The first two rules use relative thresholds, the third an absolute one.}
+\label{tab:threshold}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Data & No thr. & Every & One-ranker & Query \\
+\midrule
+SciFact test (300)   & 0.749 & $-0.0001$ & $-0.0013$ & $-0.0014$ \\
+Casual claims (50)   & 0.639 & $-0.0014$ & $+0.0038$ & $\phantom{+}0.0000$ \\
+NPL (93)             & 0.472 & $+0.0006$ & $+0.0041$ & $-0.0057$ \\
+Tweets (1{,}446)     & 0.582 & $+0.0018$ & $\phantom{+}0.0000$ & $+0.0004$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:threshold} shows no useful gain. The changes are small and differ in sign. Only the $+0.0018$ on tweets
+has a 95\% bootstrap confidence interval above zero ($[0.0007, 0.0031]$), and it only reorders results: the number of
+tweets whose paper is in the top~10 stays at 1{,}012. The reason is that with $k{=}1$ RRF already gives low ranks
+little weight (rank~1 counts 5.5 times as much as rank~10). On train, a threshold of 20--30\% of the top score for
+both rankers leaves nDCG@10 and Recall@10 unchanged, because the papers it rejects would not reach the top~10. A strict threshold
+removes correct papers: at 90\%, the list shrinks from 10 to 5.4 papers per claim, but the number of correct papers
+found falls from 823 to 793. We therefore keep the system without a threshold.
+
+\textbf{Results on NPL.} The same runs show how the system transfers to another domain without retuning. On NPL, BM25
+reaches nDCG@10 0.354, \texttt{bge-base} 0.469, and the hybrid 0.472. The dense model thus brings most of the gain, and
+the hybrid's margin over it is too small to claim an advantage. Part of BM25's weakness is vocabulary form, e.g.\
+\emph{theory} and \emph{theories} are different terms: adding Porter stemming, which our system does not use, raises
+BM25 to 0.428. NPL has a median of 19 relevant papers per query, so its scores are not comparable with SciFact's.
+
+
 %--------------------------------------------------------------------------
 \section{Conclusions}
 
@@ -607,6 +655,9 @@ literature behind scientific claims. Our main findings are:
   \item Pseudo-relevance feedback trades early precision for recall and should stay optional.
   \item Casual wording hurts BM25 far more than the dense model, and consumer health vocabularies do not fix it.
         On real tweets, where people mix copied terms with paraphrase, the hybrid is the best method without retuning.
+  \item A score threshold before fusion does not help, because RRF with $k=1$ already gives low ranks little weight.
+  \item Without retuning, the system also transfers to physics and electrical engineering (NPL): nDCG@10 is 0.472,
+        against 0.354 for BM25, mostly thanks to the dense model.
 \end{itemize}
 
 All code, experiment scripts and results are available at \url{https://github.com/ntumarmot/paperlens}.
@@ -623,7 +674,7 @@ language model is a promising alternative to dictionary-based expansion.
 
 \begin{acks}
 We thank the instructor and teaching assistants of Introduction to Information Retrieval and Text Mining for their guidance. We also thank
-the creators of SciFact, BEIR, the CheckThat! 2025 Lab, the Consumer Health Vocabulary, MedlinePlus, and OpenAlex
+the creators of SciFact, BEIR, NPL, the CheckThat! 2025 Lab, the Consumer Health Vocabulary, MedlinePlus, and OpenAlex
 for making their data openly available.
 \end{acks}
 
@@ -684,6 +735,12 @@ J.~J. Rocchio. 1971.
 Nandan Thakur, Nils Reimers, Andreas R\"uckl\'e, Abhishek Srivastava, and Iryna Gurevych. 2021.
 \newblock BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models.
 \newblock In \emph{NeurIPS 2021 Datasets and Benchmarks Track}.
+
+\bibitem{vaswani1970npl}
+P.~K.~T. Vaswani and J.~B. Cameron. 1970.
+\newblock The National Physical Laboratory Experiments in Statistical Word Associations and Their Use in Document
+Indexing and Retrieval.
+\newblock Publication 42, National Physical Laboratory, Teddington, UK.
 
 \bibitem{wadden2020scifact}
 David Wadden, Shanchuan Lin, Kyle Lo, Lucy~Lu Wang, Madeleine van~Zuylen, Arman Cohan, and Hannaneh Hajishirzi. 2020.
